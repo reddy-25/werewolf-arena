@@ -1,0 +1,65 @@
+"""Composition root: the one place that turns Settings into wired objects. Everything else takes its dependencies
+through constructors."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+import httpx
+from opentelemetry.sdk.trace import TracerProvider
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+
+from app.core.config import Settings
+from app.core.telemetry import build_tracer_provider, tracer_from
+from app.llm.ollama import OllamaClient
+from app.llm.openai_compat import OpenAICompatClient
+from app.llm.pricing import DEFAULT_PRICES
+from app.llm.router import ModelRouter
+from app.repositories.base import Repositories
+from app.repositories.memory import in_memory_repositories
+from app.repositories.postgres import postgres_repositories
+from app.services.game_runner import GameRunner
+from app.services.games import GameService
+from app.services.players import PlayerFactory
+from app.services.prompts import PromptBuilder
+from app.services.worker import GameWorker
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+@dataclass
+class Container:
+    settings: Settings
+    http: httpx.AsyncClient
+    tracer_provider: TracerProvider
+    db: AsyncEngine | None
+    repos: Repositories
+    router: ModelRouter
+    worker: GameWorker
+    games: GameService
+
+    async def aclose(self) -> None:
+        await self.worker.shutdown()
+        await self.http.aclose()
+        if self.db is not None:
+            await self.db.dispose()
+        self.tracer_provider.shutdown()
+
+
+def build_container(settings: Settings, *, in_memory: bool = False, clock: Callable[[], datetime] = utc_now) -> Container:
+    http = httpx.AsyncClient(timeout=httpx.Timeout(settings.llm_timeout_s, connect=10.0))
+    provider = build_tracer_provider(settings.service_name, settings.otel_endpoint)
+    tracer = tracer_from(provider)
+    db = None if in_memory else create_async_engine(settings.database_url, pool_size=10, pool_pre_ping=True)
+    repos = in_memory_repositories() if db is None else postgres_repositories(db)
+    ollama = OllamaClient(http, settings.ollama_base_url, settings.ollama_num_ctx) if settings.ollama_base_url else None
+    gateway = (OpenAICompatClient(http, settings.litellm_base_url, settings.litellm_api_key, DEFAULT_PRICES)
+               if settings.litellm_base_url else None)
+    router = ModelRouter(tracer, ollama, gateway)
+    factory = PlayerFactory(router, PromptBuilder(), settings.llm_temperature)
+    worker = GameWorker(settings.max_concurrent_games)
+    runner = GameRunner(repos, tracer, clock, settings.max_action_retries)
+    games = GameService(repos, runner, factory, worker, clock)
+    return Container(settings, http, provider, db, repos, router, worker, games)
