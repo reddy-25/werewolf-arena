@@ -1,0 +1,2775 @@
+{
+ "note": "Smoke game, qwen3:4b and gemma3:4b via Ollama on an M3 Pro. Prompts and raw replies omitted for size; see model_calls for per-call tokens and latency.",
+ "game": {
+  "game_id": "66fb6196-ac5c-4162-afb7-d4eb9cfd6fcd",
+  "seed": 1,
+  "status": "finished",
+  "winner": "wolves",
+  "days": 2,
+  "events": 94,
+  "model_calls": 81,
+  "failed_calls": 0,
+  "defaulted_actions": 0,
+  "prompt_tokens": 71767,
+  "completion_tokens": 3187,
+  "cost_usd": 0.0,
+  "wall_s": 179.6,
+  "roles": {
+   "Ada": "doctor (ollama/qwen3:4b)",
+   "Ben": "villager (ollama/gemma3:4b)",
+   "Cleo": "villager (ollama/qwen3:4b)",
+   "Dev": "seer (ollama/gemma3:4b)",
+   "Eli": "werewolf (ollama/qwen3:4b)",
+   "Fay": "villager (ollama/gemma3:4b)",
+   "Gus": "werewolf (ollama/qwen3:4b)"
+  },
+  "swings": {
+   "Ada": [
+    2,
+    1
+   ],
+   "Ben": [
+    2,
+    0
+   ],
+   "Dev": [
+    1,
+    0
+   ],
+   "Gus": [
+    1,
+    1
+   ]
+  }
+ },
+ "config": {
+  "extra": {},
+  "roles": [
+   "werewolf",
+   "werewolf",
+   "seer",
+   "doctor",
+   "villager",
+   "villager",
+   "villager"
+  ],
+  "players": [
+   {
+    "kind": "llm",
+    "model": "ollama/qwen3:4b"
+   },
+   {
+    "kind": "llm",
+    "model": "ollama/gemma3:4b"
+   },
+   {
+    "kind": "llm",
+    "model": "ollama/qwen3:4b"
+   },
+   {
+    "kind": "llm",
+    "model": "ollama/gemma3:4b"
+   },
+   {
+    "kind": "llm",
+    "model": "ollama/qwen3:4b"
+   },
+   {
+    "kind": "llm",
+    "model": "ollama/gemma3:4b"
+   },
+   {
+    "kind": "llm",
+    "model": "ollama/qwen3:4b"
+   }
+  ],
+  "max_days": 10,
+  "word_cap": 60,
+  "notes_kept": 8,
+  "persuasion_polls": true,
+  "wolf_chat_rounds": 1,
+  "discussion_rounds": 2,
+  "doctor_can_repeat": false
+ },
+ "events": [
+  {
+   "seq": 0,
+   "day": 0,
+   "phase": "setup",
+   "type": "game_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "players": [
+     "Ada",
+     "Ben",
+     "Cleo",
+     "Dev",
+     "Eli",
+     "Fay",
+     "Gus"
+    ],
+    "word_cap": 60,
+    "roles_in_play": {
+     "seer": 1,
+     "doctor": 1,
+     "villager": 3,
+     "werewolf": 2
+    },
+    "discussion_rounds": 2
+   }
+  },
+  {
+   "seq": 1,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "doctor"
+   }
+  },
+  {
+   "seq": 2,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Ben",
+   "visibility": {
+    "players": [
+     "Ben"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "villager"
+   }
+  },
+  {
+   "seq": 3,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [
+     "Cleo"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "villager"
+   }
+  },
+  {
+   "seq": 4,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "seer"
+   }
+  },
+  {
+   "seq": 5,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "werewolf"
+   }
+  },
+  {
+   "seq": 6,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Fay",
+   "visibility": {
+    "players": [
+     "Fay"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "villager"
+   }
+  },
+  {
+   "seq": 7,
+   "day": 0,
+   "phase": "setup",
+   "type": "role_assigned",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "role": "werewolf"
+   }
+  },
+  {
+   "seq": 8,
+   "day": 0,
+   "phase": "setup",
+   "type": "wolf_pack",
+   "actor": null,
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "wolves": [
+     "Eli",
+     "Gus"
+    ]
+   }
+  },
+  {
+   "seq": 9,
+   "day": 1,
+   "phase": "night",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "phase": "night"
+   }
+  },
+  {
+   "seq": 10,
+   "day": 1,
+   "phase": "night",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Fay is vulnerable; we'll avoid targeting the doctor or seer to keep it simple."
+   }
+  },
+  {
+   "seq": 11,
+   "day": 1,
+   "phase": "night",
+   "type": "wolf_chat",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "We'll kill Fay tonight. She's the only one who might be the seer's target. We need to blend in, so I'll act normal during day. Gus, you handle the doctor's protection\u2014make sure it's not us.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 12,
+   "day": 1,
+   "phase": "night",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Fay is the target, doctor protection is for Fay, not us."
+   }
+  },
+  {
+   "seq": 13,
+   "day": 1,
+   "phase": "night",
+   "type": "wolf_chat",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "We kill Fay tonight\u2014she's the only seer target. I'll handle doctor protection; make sure it's not us. Eli will blend in normally. We need to avoid suspicion, so no one says we're wolves. Keep it quiet, and if the doctor protects Fay, we win. Let's not reveal anything.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 14,
+   "day": 1,
+   "phase": "night",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Fay is the most vulnerable target; we need to avoid the doctor and seer to keep it simple. This is the only safe choice for us tonight."
+   }
+  },
+  {
+   "seq": 15,
+   "day": 1,
+   "phase": "night",
+   "type": "wolf_kill_proposed",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Fay"
+   }
+  },
+  {
+   "seq": 16,
+   "day": 1,
+   "phase": "night",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Fay is the seer's target, doctor protection is for her to avoid killing a wolf. We need to blend in, so no one else gets killed."
+   }
+  },
+  {
+   "seq": 17,
+   "day": 1,
+   "phase": "night",
+   "type": "wolf_kill_proposed",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Fay"
+   }
+  },
+  {
+   "seq": 18,
+   "day": 1,
+   "phase": "night",
+   "type": "wolf_kill_chosen",
+   "actor": null,
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Fay",
+    "proposals": {
+     "Eli": "Fay",
+     "Gus": "Fay"
+    }
+   }
+  },
+  {
+   "seq": 19,
+   "day": 1,
+   "phase": "night",
+   "type": "note",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Feeling a strong pulse... something isn't right about him."
+   }
+  },
+  {
+   "seq": 20,
+   "day": 1,
+   "phase": "night",
+   "type": "seer_result",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Ben",
+    "is_wolf": false
+   }
+  },
+  {
+   "seq": 21,
+   "day": 1,
+   "phase": "night",
+   "type": "doctor_protected",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Eli"
+   }
+  },
+  {
+   "seq": 22,
+   "day": 1,
+   "phase": "dawn",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "phase": "dawn"
+   }
+  },
+  {
+   "seq": 23,
+   "day": 1,
+   "phase": "dawn",
+   "type": "night_death",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "player": "Fay"
+   }
+  },
+  {
+   "seq": 24,
+   "day": 1,
+   "phase": "day",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "phase": "day"
+   }
+  },
+  {
+   "seq": 25,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Ben",
+     "Ben": "Dev",
+     "Dev": "Eli",
+     "Cleo": "Ada"
+    },
+    "after_speech": null
+   }
+  },
+  {
+   "seq": 26,
+   "day": 1,
+   "phase": "day",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "order": [
+     "Ben",
+     "Cleo",
+     "Ada",
+     "Eli",
+     "Gus",
+     "Dev"
+    ],
+    "phase": "day",
+    "round": 1
+   }
+  },
+  {
+   "seq": 27,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Ben",
+   "visibility": {
+    "players": [
+     "Ben"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Starting with gentle questions to observe reactions. Need to appear concerned and observant, not accusatory."
+   }
+  },
+  {
+   "seq": 28,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Ben",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "Okay, everyone, this is terrifying. Fay\u2019s death is a huge blow. I'm trying to gauge who seems\u2026 off. Ada, you were quiet last night. Did you notice anything unusual? Dev, you seemed very decisive \u2013 that\u2019s concerning. Let\u2019s just try to stay calm and observant.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 29,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Eli",
+     "Cleo": "Dev"
+    },
+    "after_speech": 28
+   }
+  },
+  {
+   "seq": 30,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [
+     "Cleo"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Focus on establishing credibility as a villager who's been honest all night. Keep it simple and direct to avoid confusion."
+   }
+  },
+  {
+   "seq": 31,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I'm Cleo, a villager. Fay's death was unexpected. As a villager, I didn't have any night powers. I'm here to help find the werewolves. Let's be honest: if we can't trust anyone, we'll all lose. I'm not hiding anything\u2014just want to see the truth come out.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 32,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Eli",
+     "Cleo": "Ben"
+    },
+    "after_speech": 31
+   }
+  },
+  {
+   "seq": 33,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Eli is safe, so no need to worry about him. Keep focus on the werewolves."
+   }
+  },
+  {
+   "seq": 34,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Ada",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I protected Eli last night, so he's safe from the werewolves tonight. Fay's death was random, but I know the werewolves targeted her. We need to focus on who's lying. Ben, your concern about me being quiet \u2013 I was just thinking. Let's not jump to conclusions.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 35,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Gus"
+    },
+    "after_speech": 34
+   }
+  },
+  {
+   "seq": 36,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "No one knows I'm a werewolf. Stay calm, avoid suspicion. Next night, we'll kill another vulnerable target."
+   }
+  },
+  {
+   "seq": 37,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Eli",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I'm Eli, a villager. Fay's death was random, but we need to be careful. I protected myself last night\u2014no one targeted me. Let's focus on the doctor and seer. If they're safe, we can trust them more. Keep talking, but don't spread rumors.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 38,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Gus"
+    },
+    "after_speech": 37
+   }
+  },
+  {
+   "seq": 39,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Reinforce that we're safe, avoid suspicion. Don't mention the wolves directly\u2014keep it vague and villager-like."
+   }
+  },
+  {
+   "seq": 40,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Gus",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I'm Gus, a villager. Fay's death was random, but I know the werewolves targeted her. I protected myself last night\u2014no one killed me. We need to focus on the doctor and seer to stay safe. Let's avoid rumors and keep calm.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 41,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Ben"
+    },
+    "after_speech": 40
+   }
+  },
+  {
+   "seq": 42,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Need to subtly probe Ben about his observation without revealing my ability."
+   }
+  },
+  {
+   "seq": 43,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Dev",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I\u2019ve been observing everyone closely. Ben, your intuition is valuable \u2013 I\u2019m particularly interested in that \u2018strong pulse\u2019 feeling I had during my inspection. It\u2019s subtle, but I need to understand it better. Let\u2019s discuss this calmly.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 44,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 43
+   }
+  },
+  {
+   "seq": 45,
+   "day": 1,
+   "phase": "day",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "order": [
+     "Cleo",
+     "Eli",
+     "Ben",
+     "Gus",
+     "Ada",
+     "Dev"
+    ],
+    "phase": "day",
+    "round": 2
+   }
+  },
+  {
+   "seq": 46,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [
+     "Cleo"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Keep it simple and direct. Focus on credibility, avoid confusion. Highlight possible inconsistencies in claims without accusing."
+   }
+  },
+  {
+   "seq": 47,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I'm Cleo, and I've been honest all night. Fay died randomly, but we need to focus on who's lying. Ben, you mentioned Ada being quiet \u2013 I agree. Dev, your 'pulse' feeling might be a red flag. Gus, you said you protected yourself \u2013 but if werewolves are targeting, why not check who's safe? Let's vote logically.",
+    "round": 2,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 48,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 47
+   }
+  },
+  {
+   "seq": 49,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Keep it simple. Don't mention wolves. Focus on doctor/seer safety. Avoid suspicion. Next night, we'll kill another vulnerable target."
+   }
+  },
+  {
+   "seq": 50,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Eli",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I'm Eli. Fay's death was random, but we need to focus on the doctor and seer. If they're safe, we can trust them. Let's avoid rumors and keep calm. No one's lying\u2014just stay observant.",
+    "round": 2,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 51,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 50
+   }
+  },
+  {
+   "seq": 52,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Ben",
+   "visibility": {
+    "players": [
+     "Ben"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Trying to gently probe Dev\u2019s observation without directly accusing him. Focusing on Ada's silence as a potential clue."
+   }
+  },
+  {
+   "seq": 53,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Ben",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "Okay, let\u2019s regroup. I\u2019m genuinely worried about Dev\u2019s \u2018pulse\u2019 feeling. It\u2019s a bit unsettling. Ada, you were also quiet \u2013 could you elaborate on what you were thinking? Let\u2019s try to understand everyone\u2019s perspective, calmly and openly.",
+    "round": 2,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 54,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 53
+   }
+  },
+  {
+   "seq": 55,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Keep it vague\u2014don't reveal wolf roles. Focus on Dev as a possible seer target to deflect suspicion. Avoid mentioning the doctor or werewolves directly."
+   }
+  },
+  {
+   "seq": 56,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Gus",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I'm Gus. Fay's death was random, but we need to focus on who's lying. Ben, your worry about Dev's 'pulse' is valid\u2014maybe he's the seer? I protected myself last night, but I'm not sure who's safe. Let's vote logically without rumors.",
+    "round": 2,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 57,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 56
+   }
+  },
+  {
+   "seq": 58,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Eli is safe, so no need to worry about him. Focus on identifying the werewolves through careful discussion."
+   }
+  },
+  {
+   "seq": 59,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Ada",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I protected Eli last night, so he's safe. The werewolves killed Fay \u2013 they must have targeted her. We need to focus on who's lying. Ben, you're right to be cautious about Dev's 'pulse' \u2013 it could be a red flag. Let's vote logically to eliminate the most dangerous player.",
+    "round": 2,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 60,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 59
+   }
+  },
+  {
+   "seq": 61,
+   "day": 1,
+   "phase": "day",
+   "type": "note",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Need to subtly steer suspicion towards Ben without revealing my ability. Focus on observing him closely."
+   }
+  },
+  {
+   "seq": 62,
+   "day": 1,
+   "phase": "day",
+   "type": "speech",
+   "actor": "Dev",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "text": "I appreciate everyone\u2019s observations. That \u2018strong pulse\u2019 I felt... it\u2019s difficult to explain, but it was most intense around Ben. Let\u2019s just say I\u2019m finding his behavior\u2026 interesting. I need to investigate him further, discreetly. Let's proceed with caution.",
+    "round": 2,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 63,
+   "day": 1,
+   "phase": "day",
+   "type": "suspicion_poll",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "nobody"
+   },
+   "payload": {
+    "answers": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Cleo": "Dev"
+    },
+    "after_speech": 62
+   }
+  },
+  {
+   "seq": 64,
+   "day": 1,
+   "phase": "vote",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "phase": "vote"
+   }
+  },
+  {
+   "seq": 65,
+   "day": 1,
+   "phase": "vote",
+   "type": "note",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Dev's 'pulse' feeling seems suspicious; he mentioned Ben multiple times and might be the seer or werewolf. Voting for him to eliminate to find the truth."
+   }
+  },
+  {
+   "seq": 66,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_cast",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Dev"
+   }
+  },
+  {
+   "seq": 67,
+   "day": 1,
+   "phase": "vote",
+   "type": "note",
+   "actor": "Ben",
+   "visibility": {
+    "players": [
+     "Ben"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Dev's \u2018pulse\u2019 feeling and his focus on me is unsettling. I think he\u2019s hiding something, and his behavior is too erratic to trust. It's a risk, but I need to investigate him further."
+   }
+  },
+  {
+   "seq": 68,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_cast",
+   "actor": "Ben",
+   "visibility": {
+    "players": [
+     "Ben"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Dev"
+   }
+  },
+  {
+   "seq": 69,
+   "day": 1,
+   "phase": "vote",
+   "type": "note",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [
+     "Cleo"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Dev's 'pulse' claim seems inconsistent with his role as a villager; he's been overly focused on Ben and seems to have a hidden agenda. His statements lack clarity and could be a red flag for the werewolves."
+   }
+  },
+  {
+   "seq": 70,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_cast",
+   "actor": "Cleo",
+   "visibility": {
+    "players": [
+     "Cleo"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Dev"
+   }
+  },
+  {
+   "seq": 71,
+   "day": 1,
+   "phase": "vote",
+   "type": "note",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "His \u2018pulse\u2019 feeling and heightened interest in me are concerning. I need to see if others share my suspicion. A vote here could reveal him."
+   }
+  },
+  {
+   "seq": 72,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_cast",
+   "actor": "Dev",
+   "visibility": {
+    "players": [
+     "Dev"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Ben"
+   }
+  },
+  {
+   "seq": 73,
+   "day": 1,
+   "phase": "vote",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Dev's 'pulse' reference seems suspicious\u2014could be the seer testing us or a wolf tactic. Eliminating him keeps the pack safe without revealing our identity."
+   }
+  },
+  {
+   "seq": 74,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_cast",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Dev"
+   }
+  },
+  {
+   "seq": 75,
+   "day": 1,
+   "phase": "vote",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Dev's 'pulse' feeling might be the seer's target. If he's the seer, he could reveal us, so we need to eliminate him before he acts."
+   }
+  },
+  {
+   "seq": 76,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_cast",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Dev"
+   }
+  },
+  {
+   "seq": 77,
+   "day": 1,
+   "phase": "vote",
+   "type": "vote_result",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "tie": false,
+    "tally": {
+     "Ben": 1,
+     "Dev": 5
+    },
+    "votes": {
+     "Ada": "Dev",
+     "Ben": "Dev",
+     "Dev": "Ben",
+     "Eli": "Dev",
+     "Gus": "Dev",
+     "Cleo": "Dev"
+    },
+    "eliminated": "Dev"
+   }
+  },
+  {
+   "seq": 78,
+   "day": 1,
+   "phase": "vote",
+   "type": "eliminated",
+   "actor": "Dev",
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "role": "seer",
+    "player": "Dev"
+   }
+  },
+  {
+   "seq": 79,
+   "day": 2,
+   "phase": "night",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "phase": "night"
+   }
+  },
+  {
+   "seq": 80,
+   "day": 2,
+   "phase": "night",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Ada is the safest target. She protected Eli, so she's vulnerable to suspicion. We need to keep it simple and avoid the doctor and seer."
+   }
+  },
+  {
+   "seq": 81,
+   "day": 2,
+   "phase": "night",
+   "type": "wolf_chat",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "We'll kill Ada tonight. She's the most vulnerable\u2014villagers think she protected Eli, but she's a wolf. Gus, you'll protect the doctor. Stay calm, avoid suspicion. No one should know we're wolves. Next night, we'll target the next vulnerable player.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 82,
+   "day": 2,
+   "phase": "night",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Ada is the target to eliminate after Dev's death. She protected Eli, which made her a prime target for the wolves. This move ensures we maintain control without revealing our identities."
+   }
+  },
+  {
+   "seq": 83,
+   "day": 2,
+   "phase": "night",
+   "type": "wolf_chat",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "We kill Ada tonight. She's the most vulnerable\u2014villagers think she protected Eli, but she's a wolf. Gus, you'll protect the doctor. Stay calm, avoid suspicion. Next night, target the next vulnerable player.",
+    "round": 1,
+    "truncated": false
+   }
+  },
+  {
+   "seq": 84,
+   "day": 2,
+   "phase": "night",
+   "type": "note",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Ada is the most vulnerable target. She protected Eli last night, making her a prime suspect. We need to avoid the doctor and seer to keep it simple. This is the only safe choice for us tonight."
+   }
+  },
+  {
+   "seq": 85,
+   "day": 2,
+   "phase": "night",
+   "type": "wolf_kill_proposed",
+   "actor": "Eli",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Ada"
+   }
+  },
+  {
+   "seq": 86,
+   "day": 2,
+   "phase": "night",
+   "type": "note",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Ada is the most vulnerable\u2014villagers think she protected Eli, but she's a wolf. We need to eliminate her before she reveals more."
+   }
+  },
+  {
+   "seq": 87,
+   "day": 2,
+   "phase": "night",
+   "type": "wolf_kill_proposed",
+   "actor": "Gus",
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Ada"
+   }
+  },
+  {
+   "seq": 88,
+   "day": 2,
+   "phase": "night",
+   "type": "wolf_kill_chosen",
+   "actor": null,
+   "visibility": {
+    "players": [
+     "Eli",
+     "Gus"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Ada",
+    "proposals": {
+     "Eli": "Ada",
+     "Gus": "Ada"
+    }
+   }
+  },
+  {
+   "seq": 89,
+   "day": 2,
+   "phase": "night",
+   "type": "note",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "text": "Ben's behavior during day 1 discussion raised suspicion; Dev's 'pulse' feeling pointed to him as a potential werewolf. Protecting Ben tonight to prevent him from being killed by werewolves."
+   }
+  },
+  {
+   "seq": 90,
+   "day": 2,
+   "phase": "night",
+   "type": "doctor_protected",
+   "actor": "Ada",
+   "visibility": {
+    "players": [
+     "Ada"
+    ],
+    "audience": "players"
+   },
+   "payload": {
+    "target": "Ben"
+   }
+  },
+  {
+   "seq": 91,
+   "day": 2,
+   "phase": "dawn",
+   "type": "phase_started",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "phase": "dawn"
+   }
+  },
+  {
+   "seq": 92,
+   "day": 2,
+   "phase": "dawn",
+   "type": "night_death",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "player": "Ada"
+   }
+  },
+  {
+   "seq": 93,
+   "day": 2,
+   "phase": "game_over",
+   "type": "game_ended",
+   "actor": null,
+   "visibility": {
+    "players": [],
+    "audience": "public"
+   },
+   "payload": {
+    "days": 2,
+    "roles": {
+     "Ada": "doctor",
+     "Ben": "villager",
+     "Dev": "seer",
+     "Eli": "werewolf",
+     "Fay": "villager",
+     "Gus": "werewolf",
+     "Cleo": "villager"
+    },
+    "reason": "werewolves equal or outnumber the village",
+    "winner": "wolves",
+    "survivors": [
+     "Ben",
+     "Cleo",
+     "Eli",
+     "Gus"
+    ]
+   }
+  }
+ ],
+ "model_calls": [
+  {
+   "player": "Eli",
+   "event_seq": 10,
+   "kind": "wolf_chat",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 369,
+   "completion_tokens": 90,
+   "latency_ms": 4640.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 12,
+   "kind": "wolf_chat",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 424,
+   "completion_tokens": 102,
+   "latency_ms": 2841.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Eli",
+   "event_seq": 14,
+   "kind": "kill",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 516,
+   "completion_tokens": 55,
+   "latency_ms": 1760.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 16,
+   "kind": "kill",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 512,
+   "completion_tokens": 56,
+   "latency_ms": 1749.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 19,
+   "kind": "inspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 365,
+   "completion_tokens": 31,
+   "latency_ms": 4074.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 21,
+   "kind": "protect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 357,
+   "completion_tokens": 16,
+   "latency_ms": 3597.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 25,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 398,
+   "completion_tokens": 18,
+   "latency_ms": 658.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 25,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 381,
+   "completion_tokens": 14,
+   "latency_ms": 1057.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 25,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 379,
+   "completion_tokens": 18,
+   "latency_ms": 790.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 25,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 434,
+   "completion_tokens": 14,
+   "latency_ms": 1125.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 27,
+   "kind": "speak",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 380,
+   "completion_tokens": 100,
+   "latency_ms": 2977.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 29,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 472,
+   "completion_tokens": 18,
+   "latency_ms": 1155.9,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 29,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 488,
+   "completion_tokens": 14,
+   "latency_ms": 1307.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 29,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 453,
+   "completion_tokens": 18,
+   "latency_ms": 968.7,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 29,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 513,
+   "completion_tokens": 14,
+   "latency_ms": 1370.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 30,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 443,
+   "completion_tokens": 116,
+   "latency_ms": 2812.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 32,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 546,
+   "completion_tokens": 18,
+   "latency_ms": 792.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 32,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 570,
+   "completion_tokens": 14,
+   "latency_ms": 1555.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 32,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 558,
+   "completion_tokens": 18,
+   "latency_ms": 1140.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 32,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 595,
+   "completion_tokens": 14,
+   "latency_ms": 1559.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 33,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 535,
+   "completion_tokens": 105,
+   "latency_ms": 2714.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 35,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 638,
+   "completion_tokens": 18,
+   "latency_ms": 1214.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 35,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 638,
+   "completion_tokens": 14,
+   "latency_ms": 1549.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 35,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 623,
+   "completion_tokens": 19,
+   "latency_ms": 863.9,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 35,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 663,
+   "completion_tokens": 14,
+   "latency_ms": 1642.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Eli",
+   "event_seq": 36,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 785,
+   "completion_tokens": 108,
+   "latency_ms": 3815.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 38,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 703,
+   "completion_tokens": 18,
+   "latency_ms": 976.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 38,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 707,
+   "completion_tokens": 14,
+   "latency_ms": 1724.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 38,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 688,
+   "completion_tokens": 19,
+   "latency_ms": 906.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 38,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 732,
+   "completion_tokens": 14,
+   "latency_ms": 1822.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 39,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 847,
+   "completion_tokens": 104,
+   "latency_ms": 3826.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 41,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 763,
+   "completion_tokens": 18,
+   "latency_ms": 849.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 41,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 769,
+   "completion_tokens": 14,
+   "latency_ms": 1667.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 41,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 748,
+   "completion_tokens": 18,
+   "latency_ms": 993.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 41,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 794,
+   "completion_tokens": 14,
+   "latency_ms": 1614.7,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 42,
+   "kind": "speak",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 782,
+   "completion_tokens": 82,
+   "latency_ms": 3090.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 44,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 814,
+   "completion_tokens": 18,
+   "latency_ms": 829.9,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 44,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 825,
+   "completion_tokens": 14,
+   "latency_ms": 1553.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 44,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 799,
+   "completion_tokens": 18,
+   "latency_ms": 813.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 44,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 865,
+   "completion_tokens": 14,
+   "latency_ms": 1754.7,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 46,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 800,
+   "completion_tokens": 121,
+   "latency_ms": 3219.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 48,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 906,
+   "completion_tokens": 18,
+   "latency_ms": 980.5,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 48,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 923,
+   "completion_tokens": 14,
+   "latency_ms": 1831.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 48,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 913,
+   "completion_tokens": 18,
+   "latency_ms": 1991.5,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 48,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 963,
+   "completion_tokens": 14,
+   "latency_ms": 1866.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Eli",
+   "event_seq": 49,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1079,
+   "completion_tokens": 100,
+   "latency_ms": 4348.7,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 51,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 959,
+   "completion_tokens": 18,
+   "latency_ms": 1016.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 51,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 979,
+   "completion_tokens": 14,
+   "latency_ms": 2000.1,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 51,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 966,
+   "completion_tokens": 18,
+   "latency_ms": 914.7,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 51,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1019,
+   "completion_tokens": 14,
+   "latency_ms": 1607.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 52,
+   "kind": "speak",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 967,
+   "completion_tokens": 99,
+   "latency_ms": 3674.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 54,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1015,
+   "completion_tokens": 18,
+   "latency_ms": 892.9,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 54,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1067,
+   "completion_tokens": 14,
+   "latency_ms": 2486.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 54,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1022,
+   "completion_tokens": 18,
+   "latency_ms": 1010.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 54,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1081,
+   "completion_tokens": 14,
+   "latency_ms": 2072.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 55,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1185,
+   "completion_tokens": 116,
+   "latency_ms": 4958.5,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 57,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1080,
+   "completion_tokens": 18,
+   "latency_ms": 1101.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 57,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1140,
+   "completion_tokens": 14,
+   "latency_ms": 1957.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 57,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1087,
+   "completion_tokens": 18,
+   "latency_ms": 1163.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 57,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1154,
+   "completion_tokens": 14,
+   "latency_ms": 2448.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 58,
+   "kind": "speak",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1069,
+   "completion_tokens": 111,
+   "latency_ms": 3270.4,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 60,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1172,
+   "completion_tokens": 18,
+   "latency_ms": 2326.5,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 60,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1213,
+   "completion_tokens": 14,
+   "latency_ms": 1745.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 60,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1155,
+   "completion_tokens": 18,
+   "latency_ms": 1005.5,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 60,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1227,
+   "completion_tokens": 14,
+   "latency_ms": 1829.2,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 61,
+   "kind": "speak",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1215,
+   "completion_tokens": 95,
+   "latency_ms": 2520.1,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 63,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1230,
+   "completion_tokens": 18,
+   "latency_ms": 1128.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 63,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1277,
+   "completion_tokens": 14,
+   "latency_ms": 2736.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 63,
+   "kind": "suspect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1213,
+   "completion_tokens": 18,
+   "latency_ms": 856.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 63,
+   "kind": "suspect",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1311,
+   "completion_tokens": 14,
+   "latency_ms": 3123.5,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 65,
+   "kind": "vote",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1226,
+   "completion_tokens": 56,
+   "latency_ms": 1761.9,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ben",
+   "event_seq": 67,
+   "kind": "vote",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1273,
+   "completion_tokens": 64,
+   "latency_ms": 3114.3,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Cleo",
+   "event_seq": 69,
+   "kind": "vote",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1209,
+   "completion_tokens": 69,
+   "latency_ms": 2328.8,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Dev",
+   "event_seq": 71,
+   "kind": "vote",
+   "model": "ollama/gemma3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1307,
+   "completion_tokens": 48,
+   "latency_ms": 2556.0,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Eli",
+   "event_seq": 73,
+   "kind": "vote",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1416,
+   "completion_tokens": 55,
+   "latency_ms": 4304.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 75,
+   "kind": "vote",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1417,
+   "completion_tokens": 58,
+   "latency_ms": 4059.1,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Eli",
+   "event_seq": 80,
+   "kind": "wolf_chat",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1500,
+   "completion_tokens": 111,
+   "latency_ms": 5899.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 82,
+   "kind": "wolf_chat",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1568,
+   "completion_tokens": 105,
+   "latency_ms": 5623.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Eli",
+   "event_seq": 84,
+   "kind": "kill",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1641,
+   "completion_tokens": 65,
+   "latency_ms": 4445.1,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Gus",
+   "event_seq": 86,
+   "kind": "kill",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1650,
+   "completion_tokens": 52,
+   "latency_ms": 4074.6,
+   "cost_usd": 0.0,
+   "error": null
+  },
+  {
+   "player": "Ada",
+   "event_seq": 89,
+   "kind": "protect",
+   "model": "ollama/qwen3:4b",
+   "provider": "ollama",
+   "attempt": 1,
+   "prompt_tokens": 1302,
+   "completion_tokens": 63,
+   "latency_ms": 4658.5,
+   "cost_usd": 0.0,
+   "error": null
+  }
+ ]
+}

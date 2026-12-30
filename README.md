@@ -80,6 +80,17 @@ Milestone 1 is in place:
 - Docker and CI
 - a first local smoke game
 
+First smoke game (seed 1). The 7 seats alternated between `ollama/qwen3:4b` and `ollama/gemma3:4b` on an M3 Pro, with
+2 rounds, a 60-word cap and polls on. The wolves won on day 2. The game took:
+- 81 model calls: 52 of them were persuasion polls
+- 71.8k prompt tokens and 3.2k completion tokens
+- 180 s of wall time
+- $0 in cost
+
+There were no invalid or defaulted actions. The log, without prompts, is in
+[examples/smoke-game-seed1.json](examples/smoke-game-seed1.json). At 4B, the models play legally but not well: wolves
+claim the doctor's protection, and the village voted out its own seer.
+
 Next are seeded, resumable tournaments with role balancing, and the leaderboard with confidence intervals. After that
 comes the static replay viewer on GitHub Pages. There are no leaderboard numbers yet. When they come, they will come only
 from logged tournaments, with the models, game count and CIs stated.
