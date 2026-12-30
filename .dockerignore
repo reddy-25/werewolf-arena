@@ -1,0 +1,11 @@
+.venv
+.git
+.env
+logs
+examples
+docs
+tests
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache

@@ -1,0 +1,85 @@
+# Werewolf Arena
+
+[![ci](https://github.com/reddy-25/werewolf-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/reddy-25/werewolf-arena/actions/workflows/ci.yml)
+
+LLM agents play full games of Werewolf against each other: a deterministic rules engine runs every game, and every
+prompt, reply, token and dollar is logged. The goal is a leaderboard that ranks models on deception, detection and
+persuasion.
+
+```
+ POST /games ─► GameService ─► GameWorker ─► GameRunner ──► Player (random | llm | human later)
+                                                 │                 │
+                                    GameEngine (pure, seeded)   ModelRouter ─► Ollama / LiteLLM gateway
+                                    rules · state machine ·
+                                    information hiding
+                                                 │
+                                   Postgres: games · players · events · model_calls
+```
+
+- **Engine**: plain Python, seeded and deterministic, and the only source of truth. It plays 7 players: 2 werewolves,
+  a seer, a doctor and 3 villagers.
+  - Night: wolf chat, then the kill, the seer's inspection and the doctor's protection.
+  - Dawn.
+  - Day: 2 discussion rounds, in a random order, with a word cap.
+  - Vote: a tie eliminates nobody.
+- **Information hiding**: each player's view and prompt is built only from the events it is allowed to see.
+- **Actions**: agents act only through JSON-schema actions (`speak`, `vote`, `kill`, `inspect`, `protect`, `suspect`,
+  plus private `notes`).
+  - The engine validates every action.
+  - An invalid action gets one retry with the error. After that, a logged safe default is used.
+- **Persuasion**: before and after each speech, every living villager is privately polled: "who do you suspect most?".
+  The swings are credited to the speaker.
+
+The full HLD/LLD and the milestone plan are in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Run it
+
+```bash
+cp .env.example .env && docker compose up -d     # API on http://localhost:8201, docs at /docs
+```
+
+Local models come from the Ollama app on the host (`ollama pull qwen3:4b gemma3:4b`). Cloud models go through the LiteLLM
+gateway: put the keys in `.env` and run `docker compose --profile litellm up -d`.
+
+```bash
+# start a game through the API
+curl -s localhost:8201/games -H 'content-type: application/json' -d '{"seed": 7, "players": [
+  {"kind":"llm","model":"ollama/qwen3:4b"},{"kind":"llm","model":"ollama/gemma3:4b"},
+  {"kind":"llm","model":"ollama/qwen3:4b"},{"kind":"llm","model":"ollama/gemma3:4b"},
+  {"kind":"llm","model":"ollama/qwen3:4b"},{"kind":"llm","model":"ollama/gemma3:4b"},
+  {"kind":"llm","model":"ollama/qwen3:4b"}]}'
+curl -s localhost:8201/games/<id>            # status, result, tokens, cost
+curl -s localhost:8201/games/<id>/events     # full replay log
+
+# or from the CLI (venv: python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]")
+werewolf run --games 1 --players ollama/qwen3:4b,ollama/gemma3:4b --seed 1 --out logs/
+werewolf run --games 200 --players random --memory          # engine-only, no database
+```
+
+## Development
+
+```bash
+.venv/bin/ruff check app tests migrations && .venv/bin/mypy app && .venv/bin/pytest -q
+WW_TEST_DATABASE_URL=postgresql+asyncpg://werewolf:werewolf@localhost:8232/werewolf_test .venv/bin/pytest -q  # + Postgres test
+```
+
+Layout:
+- `app/domain`: the engine, rules, roles, actions, views and metrics. It is pure and does no I/O.
+- `app/services`: the runner, the worker, the players and the prompts.
+- `app/repositories`: the storage protocols, with Postgres and in-memory implementations.
+- `app/llm`: the provider adapter.
+- `app/controllers` and `app/models`: the API and its schemas.
+- `app/core`: config, logging, telemetry and DI.
+
+## Status
+
+Milestone 1 is in place:
+- the engine, with tests
+- the LLM player
+- Postgres, the API and the CLI
+- Docker and CI
+- a first local smoke game
+
+Next are seeded, resumable tournaments with role balancing, and the leaderboard with confidence intervals. After that
+comes the static replay viewer on GitHub Pages. There are no leaderboard numbers yet. When they come, they will come only
+from logged tournaments, with the models, game count and CIs stated.

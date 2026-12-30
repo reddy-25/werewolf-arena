@@ -1,0 +1,37 @@
+# cp .env.example .env && docker compose up -d   ->  API on http://localhost:8201 (docs at /docs)
+#
+# Local models come from the Ollama app on the host (`ollama pull qwen3:4b gemma3:4b`).
+# Cloud models: put keys in .env and start the gateway too: docker compose --profile litellm up -d
+name: werewolf-arena
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: werewolf, POSTGRES_PASSWORD: werewolf, POSTGRES_DB: werewolf}
+    ports: ["127.0.0.1:8232:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "werewolf"], interval: 5s, retries: 10}
+    deploy: {resources: {limits: {memory: 256m}}}
+
+  app:
+    build: .
+    env_file: [{path: .env, required: false}]
+    environment:
+      WW_DATABASE_URL: postgresql+asyncpg://werewolf:werewolf@postgres:5432/werewolf
+      WW_OLLAMA_BASE_URL: ${WW_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    ports: ["127.0.0.1:8201:8201"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: {postgres: {condition: service_healthy}}
+    deploy: {resources: {limits: {memory: 384m}}}
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    profiles: [litellm]
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file: [{path: .env, required: false}]
+    volumes: ["./infra/litellm.yaml:/app/config.yaml:ro"]
+    ports: ["127.0.0.1:8240:4000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+volumes:
+  pgdata:

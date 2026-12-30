@@ -1,0 +1,8 @@
+# Cloud models behind one OpenAI-compatible endpoint. Keys come from .env.
+model_list:
+  - model_name: claude-haiku
+    litellm_params: {model: anthropic/claude-haiku-4-5, api_key: os.environ/ANTHROPIC_API_KEY}
+  - model_name: gpt-4o-mini
+    litellm_params: {model: openai/gpt-4o-mini, api_key: os.environ/OPENAI_API_KEY}
+  - model_name: qwen3-4b
+    litellm_params: {model: ollama_chat/qwen3:4b, api_base: http://host.docker.internal:11434}
