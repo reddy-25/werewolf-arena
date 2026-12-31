@@ -7,11 +7,12 @@ from typing import Any
 
 from app.domain.config import GameConfig
 from app.domain.engine import GameEngine
-from app.domain.errors import InvalidActionError
+from app.domain.errors import ConfigError, InvalidActionError
 from app.domain.roles import DEFAULT_NAMES, Role
 from app.repositories.base import NotFoundError, Repositories
 from app.repositories.records import GameRecord, GameStatus, PlayerRecord
 from app.services.game_runner import GameRunner
+from app.services.human import HumanHub
 from app.services.player import Player
 from app.services.players import PlayerFactory, PlayerSpec
 from app.services.worker import GameWorker
@@ -29,7 +30,7 @@ class GameSpec:
 
 class GameService:
     def __init__(self, repos: Repositories, runner: GameRunner, factory: PlayerFactory, worker: GameWorker,
-                 clock: Callable[[], datetime], *, queue_mode: bool = False) -> None:
+                 clock: Callable[[], datetime], *, queue_mode: bool = False, humans: HumanHub | None = None) -> None:
         """With queue_mode, created games stay 'queued' in the database for `werewolf worker` processes to claim;
         otherwise the in-process worker runs them."""
         self._repos = repos
@@ -38,6 +39,11 @@ class GameService:
         self._worker = worker
         self._clock = clock
         self._queue_mode = queue_mode
+        self._humans = humans
+
+    def human_seats(self, game_id: uuid.UUID) -> list[tuple[str, str]]:
+        """(name, token) for each human seat of a game; the token authorises that seat's WebSocket."""
+        return [(s.name, s.token) for s in self._humans.seats_for(game_id)] if self._humans else []
 
     def check_player(self, spec: PlayerSpec) -> None:
         self._factory.check(spec)
@@ -69,7 +75,8 @@ class GameService:
         engine.replay(actions)
         if [e.to_dict() for e in engine.events[:len(stored)]] != stored:
             raise InvalidActionError("stored events do not match the replayed action log")
-        players = {p.name: self._factory.build(PlayerSpec(p.kind, p.model, p.variant), game.seed * 100 + p.seat)  # type: ignore[arg-type]
+        # A human seat gets a fresh token after a restore (tokens live only in memory).
+        players = {p.name: self._player(game_id, p.name, PlayerSpec(p.kind, p.model, p.variant), game.seed, p.seat)  # type: ignore[arg-type]
                    for p in roster}
         return engine, players, (len(stored), len(actions))
 
@@ -103,12 +110,14 @@ class GameService:
     async def prepare(self, spec: GameSpec) -> tuple[uuid.UUID, GameEngine, dict[str, Any], GameRecord]:
         for p in spec.players:
             self._factory.check(p)
+        if any(p.kind == "human" for p in spec.players) and (self._humans is None or self._queue_mode):
+            raise ConfigError("human players need the API process to run the game (run_mode=inline)")
         seed = spec.seed if spec.seed is not None else secrets.randbelow(2**31)
         names = DEFAULT_NAMES[: len(spec.players)]
         engine = GameEngine(names, spec.config, seed, roles=spec.roles)
-        # Each player's own RNG/seed is derived from the game seed and seat, so the whole game replays from one number.
-        players = {name: self._factory.build(p, seed * 100 + seat) for seat, (name, p) in enumerate(zip(names, spec.players, strict=True))}
         game_id = uuid.uuid4()
+        players = {name: self._player(game_id, name, p, seed, seat)
+                   for seat, (name, p) in enumerate(zip(names, spec.players, strict=True))}
         config = spec.config.to_dict()
         config["players"] = [{"kind": p.kind, "model": p.model, "variant": p.variant} for p in spec.players]
         if spec.roles is not None:
@@ -119,6 +128,13 @@ class GameService:
                   for seat, (name, p) in enumerate(zip(names, spec.players, strict=True))]
         await self._repos.games.create(record, roster)
         return game_id, engine, players, record
+
+    def _player(self, game_id: uuid.UUID, name: str, spec: PlayerSpec, seed: int, seat: int) -> Player:
+        if spec.kind == "human":
+            assert self._humans is not None
+            return self._humans.seat(game_id, name)
+        # A bot's own RNG/seed derives from the game seed and seat, so the whole game replays from one number.
+        return self._factory.build(spec, seed * 100 + seat)
 
     async def get(self, game_id: uuid.UUID) -> GameRecord:
         game = await self._repos.games.get(game_id)

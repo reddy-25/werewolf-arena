@@ -10,7 +10,7 @@ from app.domain.roles import STANDARD_SEVEN
 
 class PlayerSpecIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["random", "llm"] = "random"
+    kind: Literal["random", "llm", "human"] = "random"
     model: str | None = Field(default=None, examples=["ollama/qwen3:4b"])
     variant: str = Field(default="baseline", description="Prompt variant: baseline, strategist or evidence.")
 
@@ -58,6 +58,16 @@ class GameOut(BaseModel):
     cost_usd: float
     wall_ms: float
     config: dict[str, Any]
+
+
+class HumanSeatOut(BaseModel):
+    name: str
+    token: str = Field(description="Secret for this seat's WebSocket; share it only with that player.")
+    ws_path: str
+
+
+class CreateGameOut(GameOut):
+    human_seats: list[HumanSeatOut] = []
 
 
 class GameDetailOut(GameOut):

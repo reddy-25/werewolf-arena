@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     run_mode: Literal["inline", "queue"] = "inline"
     lease_seconds: float = Field(default=120.0, gt=0)
     worker_poll_seconds: float = Field(default=2.0, gt=0)
+    human_turn_timeout_s: float = Field(default=180.0, gt=0)  # then the usual retry, then the safe default
     log_level: str = "INFO"
     log_json: bool = True
     otel_endpoint: str | None = None

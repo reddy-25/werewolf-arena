@@ -8,7 +8,7 @@ from app.services.player import Player
 from app.services.prompts import PROMPT_VARIANTS, PromptBuilder
 from app.services.scripted import RandomPlayer
 
-PlayerKind = Literal["random", "llm"]
+PlayerKind = Literal["random", "llm", "human"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +51,8 @@ class PlayerFactory:
         self.check(spec)
         if spec.kind == "random":
             return RandomPlayer(seed)
+        if spec.kind == "human":
+            raise ConfigError("human seats are created by GameService, which owns the WebSocket hub")
         assert spec.model is not None
         prompts = self._prompts.setdefault(spec.variant, PromptBuilder(spec.variant))
         return LLMPlayer(self._router, spec.model, prompts, seed=seed, temperature=self._temperature)

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Werewolf Arena: play</title>
+  <style>
+    body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7f6f2; color: #1d1d1f; }
+    main { max-width: 980px; margin: 0 auto; padding: 20px; }
+    .card { background: #fff; border: 1px solid #e3e1da; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 280px; gap: 14px; align-items: start; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    #log { max-height: 60vh; overflow-y: auto; }
+    .line { margin: 4px 0; }
+    .phase { margin-top: 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #6b6b70; }
+    .private { background: #fff4e5; border-radius: 6px; padding: 2px 8px; }
+    .me { font-weight: 700; }
+    button { font: inherit; padding: 6px 12px; margin: 3px; border-radius: 8px; border: 1px solid #c9c6bd; background: #fff; cursor: pointer; }
+    button.primary { background: #3b5bdb; color: #fff; border-color: #3b5bdb; }
+    textarea, input[type=text] { font: inherit; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #c9c6bd; border-radius: 8px; }
+    .error { color: #b3261e; }
+    .muted { color: #6b6b70; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Werewolf Arena: play against bots</h1>
+  <section class="card" id="setup">
+    <p>You take one of 7 seats; the other 6 are bots. Bots: <code>random</code>, or a model id such as
+      <code>ollama/qwen3:4b</code> (needs Ollama on the server).</p>
+    <label>Bots <input type="text" id="bots" value="random"></label>
+    <p><button class="primary" id="start">Start a game</button> <span id="setup-error" class="error"></span></p>
+  </section>
+  <div class="grid" id="game" hidden>
+    <section class="card"><div id="log"></div></section>
+    <aside>
+      <section class="card" id="me"></section>
+      <section class="card"><div id="task" class="muted">Waiting for the other players…</div></section>
+    </aside>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let ws = null, me = null, seen = new Set(), lastRequest = 0;
+
+$("start").onclick = async () => {
+  $("setup-error").textContent = "";
+  const bot = $("bots").value.trim() || "random";
+  const botSpec = bot === "random" ? { kind: "random" } : { kind: "llm", model: bot };
+  const players = Array.from({ length: 7 }, () => botSpec);
+  players[Math.floor(Math.random() * 7)] = { kind: "human" };
+  const resp = await fetch("/games", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ players }) });
+  const body = await resp.json();
+  if (!resp.ok) { $("setup-error").textContent = body.detail ? JSON.stringify(body.detail) : resp.status; return; }
+  const seat = body.human_seats[0];
+  me = seat.name;
+  $("setup").hidden = true; $("game").hidden = false;
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}${seat.ws_path}`);
+  ws.onmessage = (m) => handle(JSON.parse(m.data));
+  ws.onclose = () => { if (!$("task").dataset.over) $("task").innerHTML = '<span class="error">Disconnected.</span>'; };
+};
+
+function render(e) {
+  if (seen.has(e.seq)) return;
+  seen.add(e.seq);
+  const p = e.payload, line = (html, cls = "line") => $("log").insertAdjacentHTML("beforeend", `<div class="${cls}">${html}</div>`);
+  const name = (n) => (n === me ? `<span class="me">${esc(n)} (you)</span>` : esc(n));
+  switch (e.type) {
+    case "role_assigned": line(`You are the <b>${esc(p.role)}</b>.`, "line private"); break;
+    case "wolf_pack": line(`Your pack: ${p.wolves.map(name).join(", ")}`, "line private"); break;
+    case "phase_started":
+      if (p.phase === "night") line(`Night ${e.day}`, "phase");
+      else if (p.round) line(`Day ${e.day}, round ${p.round}`, "phase");
+      else if (p.phase === "vote") line(`Day ${e.day}, vote`, "phase");
+      break;
+    case "wolf_chat": line(`[wolf chat] ${name(e.actor)}: ${esc(p.text)}`, "line private"); break;
+    case "wolf_kill_chosen": line(`[wolves] The pack chooses ${name(p.target)}.`, "line private"); break;
+    case "seer_result": line(`[seer] ${name(p.target)} is ${p.is_wolf ? "a WEREWOLF" : "not a werewolf"}.`, "line private"); break;
+    case "doctor_protected": line(`[doctor] You protect ${name(p.target)}.`, "line private"); break;
+    case "night_death": line(`Dawn: ${name(p.player)} was found dead${p.role ? ` (a ${esc(p.role)})` : ""}.`); break;
+    case "no_death": line("Dawn: nobody died."); break;
+    case "speech": line(`<b>${name(e.actor)}</b>: ${esc(p.text)}`); break;
+    case "vote_result":
+      line(`Votes: ${Object.entries(p.votes).map(([v, t]) => `${name(v)}→${esc(t ?? "abstain")}`).join(", ")}. ` +
+           (p.eliminated ? `${name(p.eliminated)} is eliminated.` : "Nobody is eliminated."));
+      break;
+    case "eliminated": line(`${name(p.player)} was a ${esc(p.role)}.`); break;
+    case "game_ended":
+      line(`<b>${p.winner ? `The ${esc(p.winner)} win` : "No winner"}</b>: ${esc(p.reason)}. Roles: ` +
+           Object.entries(p.roles).map(([n, r]) => `${name(n)} ${esc(r)}`).join(", "), "line private");
+      break;
+    default: break;
+  }
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function handle(msg) {
+  if (msg.type === "events") msg.events.forEach(render);
+  if (msg.type === "error") $("task").insertAdjacentHTML("afterbegin", `<p class="error">${esc(msg.error)}</p>`);
+  if (msg.type === "game_over") { $("task").dataset.over = "1"; $("task").innerHTML = "<b>Game over.</b> <a href='/play'>Play again</a>"; }
+  if (msg.type !== "request" || msg.id <= lastRequest) return;  // a reconnect can repeat the open request
+  lastRequest = msg.id;
+  const { request: r, view: v, error } = msg;
+  v.events.forEach(render);
+  $("me").innerHTML = `<b>${esc(v.me)}</b>, ${esc(v.role)}<div class="muted">Alive: ${v.alive.map(esc).join(", ")}</div>` +
+    (Object.keys(v.seer_results).length ? `<div class="muted">Inspected: ${Object.entries(v.seer_results).map(([p, w]) => `${esc(p)} ${w ? "WOLF" : "clean"}`).join(", ")}</div>` : "");
+  const prompts = { wolf_chat: "Private wolf chat: plan tonight's kill.", kill: "Choose tonight's victim.", inspect: "Inspect a player.",
+    protect: "Protect a player tonight.", speak: `Your turn to speak (max ${r.word_cap} words).`, vote: "Vote to eliminate someone, or abstain.",
+    suspect: "Private poll: who do you suspect most?" };
+  let html = (error ? `<p class="error">Rejected: ${esc(error)}</p>` : "") + `<p><b>${esc(prompts[r.kind] || r.kind)}</b></p>`;
+  if (r.action_type === "speak") {
+    html += `<textarea id="text" rows="3"></textarea><button class="primary" id="send">Send</button>`;
+  } else {
+    html += r.options.map((o) => `<button data-target="${esc(o)}">${esc(o)}</button>`).join("");
+    if (r.allow_none) html += `<button data-target="">${r.kind === "vote" ? "Abstain" : "Nobody"}</button>`;
+  }
+  html += `<p class="muted">Private note to yourself (optional)</p><input type="text" id="notes">`;
+  $("task").innerHTML = html;
+  const send = (fields) => {
+    const notes = $("notes").value.trim();
+    ws.send(JSON.stringify({ type: "action", request_id: msg.id, action: { type: r.action_type, ...fields, ...(notes && r.kind !== "suspect" ? { notes } : {}) } }));
+    $("task").innerHTML = '<span class="muted">Waiting for the other players…</span>';
+  };
+  if (r.action_type === "speak") $("send").onclick = () => send({ text: $("text").value });
+  else $("task").querySelectorAll("button[data-target]").forEach((b) => (b.onclick = () => send({ target: b.dataset.target || null })));
+}
+</script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 import logging
 import time
 import uuid
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import datetime
+from typing import Any, Protocol
 
 from opentelemetry import trace
 from opentelemetry.trace import Span, Tracer
@@ -16,12 +17,19 @@ from app.services.player import Decision, Player
 log = logging.getLogger(__name__)
 
 
+class EventSink(Protocol):
+    async def publish(self, game_id: uuid.UUID, events: Sequence[dict[str, Any]]) -> None: ...
+
+
 class GameRunner:
     """Drives one game: asks the right player for each pending decision, enforces retry-then-default, persists events
     and model calls as they happen, and records totals at the end."""
 
-    def __init__(self, repos: Repositories, tracer: Tracer, clock: Callable[[], datetime], max_retries: int = 1) -> None:
+    def __init__(self, repos: Repositories, tracer: Tracer, clock: Callable[[], datetime], max_retries: int = 1,
+                 sink: EventSink | None = None) -> None:
+        """`sink` receives every persisted event (the human-player hub uses it to stream the game to browsers)."""
         self._repos = repos
+        self._sink = sink
         self._tracer = tracer
         self._clock = clock
         self._max_retries = max_retries
@@ -96,9 +104,11 @@ class GameRunner:
         events, actions = persisted
         if len(engine.actions) > actions:
             await self._repos.actions.append(game_id, actions, engine.actions[actions:])
-        new = engine.events[events:]
+        new = [e.to_dict() for e in engine.events[events:]]
         if new:
-            await self._repos.events.append(game_id, [e.to_dict() for e in new])
+            await self._repos.events.append(game_id, new)
+            if self._sink is not None:
+                await self._sink.publish(game_id, new)
         return len(engine.events), len(engine.actions)
 
     async def _finish(self, game_id: uuid.UUID, started: float, *, result: GameResult | None = None,

@@ -6,7 +6,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.domain.config import GameConfig
 from app.domain.errors import ConfigError
-from app.models.games import CreateGameIn, EventOut, GameDetailOut, GameListOut, GameLogOut, GameOut, PlayerOut
+from app.models.games import (
+    CreateGameIn,
+    CreateGameOut,
+    EventOut,
+    GameDetailOut,
+    GameListOut,
+    GameLogOut,
+    GameOut,
+    HumanSeatOut,
+    PlayerOut,
+)
 from app.repositories.base import NotFoundError
 from app.repositories.records import GameRecord, GameStatus, PlayerRecord
 from app.services.games import GameService, GameSpec
@@ -40,8 +50,9 @@ async def _load(games: GameService, game_id: uuid.UUID) -> GameRecord:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "game not found") from None
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=GameOut)
-async def start_game(body: CreateGameIn, games: Games) -> GameOut:
+@router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=CreateGameOut)
+async def start_game(body: CreateGameIn, games: Games) -> CreateGameOut:
+    """Start a game. Each human seat comes back with a token for `WS /games/{id}/play?seat=<name>&token=<token>`."""
     config = GameConfig(discussion_rounds=body.discussion_rounds, word_cap=body.word_cap, max_days=body.max_days,
                         poll_mode=body.poll_mode, reveal_on_death=body.reveal_on_death)
     spec = GameSpec([PlayerSpec(p.kind, p.model, p.variant) for p in body.players], body.seed, config)
@@ -49,7 +60,9 @@ async def start_game(body: CreateGameIn, games: Games) -> GameOut:
         game = await games.create(spec)
     except ConfigError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
-    return _game_out(game)
+    seats = [HumanSeatOut(name=name, token=token, ws_path=f"/games/{game.id}/play?seat={name}&token={token}")
+             for name, token in games.human_seats(game.id)]
+    return CreateGameOut(**_game_out(game).model_dump(), human_seats=seats)
 
 
 @router.get("", response_model=GameListOut)
