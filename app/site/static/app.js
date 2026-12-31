@@ -20,7 +20,7 @@ const WW = (() => {
       bar = `<div class="bar"><div class="range" style="left:${e.low * 100}%;width:${(e.high - e.low) * 100}%"></div>` +
             `<div class="point" style="left:${e.value * 100}%"></div></div>`;
     }
-    return `<td class="num">${fmt(e.value)} ${ci}<span class="ci"> n=${e.n}</span>${bar}</td>`;
+    return `<td class="num"><span class="v">${fmt(e.value)} ${ci}</span><div class="ci">n=${e.n}</div>${bar}</td>`;
   }
 
   // ---- leaderboard page -----------------------------------------------------------------------------------------
@@ -63,11 +63,11 @@ const WW = (() => {
         ${cfg.discussion_rounds} discussion rounds, ${cfg.word_cap}-word cap, poll_mode=${esc(cfg.poll_mode)},
         reveal_on_death=${esc(cfg.reveal_on_death)} · roles balanced across entrants · 95% bootstrap CIs over games
         (${lb.bootstrap_samples} resamples)</p>
-      <table>
+      <div class="scroll"><table>
         <thead><tr><th>Entrant</th><th>Rating</th><th>Win rate</th><th>As wolf</th><th>As village</th>
           <th>Wolf survival</th><th>Vote accuracy</th><th>Suspicion accuracy</th><th>Defaults</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>
+      </table></div>
       <p class="muted small">Rating: Bradley-Terry over team results, Elo-like scale centred on 1500. Vote and suspicion
         accuracy are measured on village seats: the share of votes / private poll answers that named a real wolf.</p>
     </section>
