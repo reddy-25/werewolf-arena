@@ -284,7 +284,7 @@ chat, night actions, private polls, notes and defaults. With `every_turn` polls 
 1. **Engine and first slice (done)**: full rules, scripted/random players, tests (phase order, information hiding,
    doctor save, win conditions, ties, invalid actions, determinism); LLM player with structured output, retry, notes
    and polls; Postgres repositories, Alembic, API, CLI; one local smoke game; Docker, CI.
-2. **Tournaments and leaderboard (code done; first tournament running)**: `tournaments` table; seeded, resumable runs (skip finished games); seat/role
+2. **Tournaments and leaderboard (done)**: `tournaments` table; seeded, resumable runs (skip finished games); seat/role
    balancing across models (each model plays each role equally often); aggregate metrics with bootstrap CIs; per
    tournament cost report; first published local-model tournament.
 3. **Replay viewer (done)**: static site generated from game logs (GitHub Pages): transcript, votes, timeline, reveal toggle,

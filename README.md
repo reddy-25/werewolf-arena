@@ -92,26 +92,36 @@ Layout:
 - `app/controllers` and `app/models`: the API and its schemas.
 - `app/core`: config, logging, telemetry and DI.
 
-## Status
+## Results
 
-Milestone 1 is in place:
-- the engine, with tests
-- the LLM player
-- Postgres, the API and the CLI
-- Docker and CI
-- a first local smoke game
+### First local tournament: `m2-local` ([full report](bench/m2-local/leaderboard.md), [replays](https://reddy-25.github.io/werewolf-arena/))
 
-First smoke game (seed 1). The 7 seats alternated between `ollama/qwen3:4b` and `ollama/gemma3:4b` on an M3 Pro, with
-2 rounds, a 60-word cap and polls on. The wolves won on day 2. The game took:
-- 81 model calls: 52 of them were persuasion polls
-- 71.8k prompt tokens and 3.2k completion tokens
-- 180 s of wall time
-- $0 in cost
+20 games on a MacBook Pro M3 Pro (18 GB) with Ollama. The 4 entrants are `qwen3:4b`, `gemma3:4b`, `qwen3-vl:4b` and a
+`random` baseline. Roles are balanced: each entrant played 10 wolf seats and 25 village seats. The rules were the
+defaults: `poll_mode=day_start` and `reveal_on_death=all`. The wolves won 14 games and the village won 6. Intervals are
+95% bootstrap CIs over games.
 
-There were no invalid or defaulted actions. The log, without prompts, is in
-[examples/smoke-game-seed1.json](examples/smoke-game-seed1.json). At 4B, the models play legally but not well: wolves
-claim the doctor's protection, and the village voted out its own seer.
+| Entrant | Rating | Win rate as wolf | Win rate as village | Village vote accuracy | Defaulted actions |
+|---|---|---|---|---|---|
+| `qwen3-vl:4b` | 1873 [1341, 2186] | 80% [54, 100] | 32% [11, 54] | 67% [48, 83] | 0% |
+| `qwen3:4b` | 1616 [1007, 2008] | 60% [27, 90] | 32% [12, 54] | 68% [48, 82] | 0% |
+| `gemma3:4b` | 1436 [1008, 2072] | 80% [50, 100] | 32% [11, 54] | 50% [20, 74] | 13% [11, 16] |
+| `random` | 1075 [822, 1508] | 60% [27, 91] | 24% [8, 43] | 32% [17, 50] | 0% |
 
-Next are seeded, resumable tournaments with role balancing, and the leaderboard with confidence intervals. After that
-comes the static replay viewer on GitHub Pages. There are no leaderboard numbers yet. When they come, they will come only
-from logged tournaments, with the models, game count and CIs stated.
+What 20 games can and cannot say:
+- The rating intervals all overlap, so this run does not separate the three models from each other.
+- What it does show:
+  - The models vote for real wolves about twice as often as random does (67-68% against 32%, for the two Qwen models).
+  - `gemma3:4b` often fails the JSON format: it closes strings with a curly quote. Over the run it had 83 failed calls,
+    48 retries and 13% of its decisions defaulted.
+- Cost:
+  - 806 model calls, 873k prompt tokens and 57k completion tokens, $0, 91 min in total (274 s per game).
+  - Most of the time went to Ollama swapping models: only one 4B model fits next to everything else in memory.
+  - Polling once per day (`day_start`) instead of after every speech saved 58% of the calls. The same games with
+    `every_turn` polls would have needed 1,932 calls.
+
+The first smoke game (milestone 1, seed 1, `every_turn` polls) is in [examples/smoke-game-seed1.json](examples/smoke-game-seed1.json).
+It took 81 calls, and 52 of them were polls.
+
+Milestones 1 to 5 are in place; [docs/PROGRESS.md](docs/PROGRESS.md) has the dated log, the numbers and the decisions.
+Cloud models (Haiku, gpt-4o-mini) are wired through the gateway but have not been run: there are no API keys yet.

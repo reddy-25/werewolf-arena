@@ -3,7 +3,7 @@
 A dated log per milestone: what was built, measured numbers, decisions taken, and what is left.
 Hardware for every local number: MacBook Pro M3 Pro, 18 GB, models through the Ollama app (0.33.2) on the host.
 
-## Milestone 2: tournaments and leaderboard (in progress, 2026-12-31)
+## Milestone 2: tournaments and leaderboard (done, 2026-12-31)
 
 Built
 - Rule options, both configurable per game and per tournament:
@@ -32,10 +32,29 @@ Decisions taken on the user's behalf
 - 20 games (a multiple of 4 entrants, so roles are exactly balanced), seed 2026, default rules.
 - Runs in chunks of a few games under the shared heavy-job lock.
 
-Status (08:50): 8 of 20 games finished. The run shares the heavy-job lock with other projects, so it advances in
-chunks of 4 games when the lock is free. Games 1-8 ran on the milestone 2 code; later games run on the current code
-(the database was migrated to 0004 first). The game rules, prompts and model calls are unchanged between the two, so
-the games are comparable; the newer code also writes the action log.
+Results: tournament `m2-local` (`bench/m2-local/`, replays on the site)
+- 20 of 20 games finished, 0 failed attempts. Wolves won 14, village 6, every game ended by day 2-4.
+- Ran 06:07-16:02 in chunks of 4 games under the shared heavy lock (other projects ran in between). Model time was
+  91.4 min in total, 274 s per game. Games 1-8 ran on the milestone 2 code and games 9-20 on the current code (the DB
+  was migrated to 0004 first). Rules, prompts and model calls are identical between the two.
+- Leaderboard (Bradley-Terry rating, 95% bootstrap CI over games, 1000 resamples):
+  - qwen3-vl:4b: 1873 [1341, 2186]
+  - qwen3:4b: 1616 [1007, 2008]
+  - gemma3:4b: 1436 [1008, 2072]
+  - random: 1075 [822, 1508]
+  The intervals overlap; 20 games cannot rank the three models.
+- Village vote accuracy: qwen3-vl 67% [48, 83], qwen3 68% [48, 82], gemma3 50% [20, 74], random 32% [17, 50].
+- Robustness: gemma3:4b had 83 failed calls, 48 retries and 13% defaulted decisions. It closes JSON strings with a
+  curly quote (”), and Ollama's schema grammar does not stop it. qwen3:4b had 2 failed calls (read timeouts during model
+  swaps); qwen3-vl had none.
+- Cost: 806 calls, 873,426 prompt + 57,490 completion tokens, $0.
+- Poll savings: day_start made 107 poll calls. The same games with every_turn polls would have needed 1,233 poll calls
+  and 1,932 calls in total, so day_start saved 58% of all calls (64% of the smoke game's calls were polls).
+- Throughput finding: Ollama kept only one model loaded, so every model change reloaded weights (calls averaged 6-7 s,
+  some took up to 95 s, against 2 s in the single-pair smoke game).
+
+Left: more games, to separate the models (the CIs are wide at n=20); a lenient JSON repair for the curly-quote failure
+(not applied mid-tournament, so robustness numbers stay comparable).
 
 ## Milestone 3: replay viewer, resumption, queue workers (done, 2026-12-31)
 
