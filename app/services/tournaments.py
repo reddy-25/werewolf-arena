@@ -158,6 +158,8 @@ class TournamentService:
         progress = await self.progress(tournament_id, ran)
         t = progress.tournament
         if progress.remaining == 0:
+            if t.status is TournamentStatus.FINISHED:
+                return progress
             t.status, t.finished_at = TournamentStatus.FINISHED, self._clock()
         elif cap is not None and progress.spent_usd >= cap:
             t.status = TournamentStatus.CAPPED
