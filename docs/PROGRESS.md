@@ -87,7 +87,7 @@ Decisions taken on the user's behalf
   rebuilds the same RNG state.
 - Human seats (milestone 5) need the API process, so queue mode rejects games with humans.
 
-Left: the replay site shows real tournaments once milestone 2's exports are committed under `bench/`.
+Update: `bench/m2-local` is committed and the live site shows its leaderboard and 20 replays.
 
 ## Milestone 4: gateway, prompt variants as agents, cost caps (code done, 2026-12-31)
 
@@ -116,8 +116,14 @@ Dry run (fake provider, `bench/dry-runs/m4-fake-capped`): agents `fake/a`, `fake
 call past the cap) and the tournament stopped as `capped`. The report now shows spend over finished games and over
 all games.
 
-Left: a local agents tournament (one model, three variants) and an end-to-end gateway game with a local model; these
-are heavy jobs and run after the milestone 2 tournament releases the shared lock.
+Gateway check (16:20): our LiteLLM container (port 8240) starts with `infra/litellm.yaml` and lists claude-haiku,
+gpt-4o-mini and qwen3-4b. Current LiteLLM images refuse to start without a master key, so compose now passes
+`LITELLM_MASTER_KEY` from `.env` (the app sends the same value as `WW_LITELLM_API_KEY`). Cloud runs: not run (no key).
+
+Left (not run: the shared heavy lock was held by another project from 16:02 until wrap-up):
+- the agents tournament: `werewolf tournament --name m4-agents --entrants ollama/qwen3:4b,ollama/qwen3:4b#strategist,ollama/qwen3:4b#evidence --games 12 --seed 4040`,
+  then `werewolf report --name m4-agents --out bench/m4-agents`;
+- one game through the gateway: `WW_LITELLM_BASE_URL=http://localhost:8240 WW_LITELLM_API_KEY=... werewolf run --games 1 --players qwen3-4b`.
 
 ## Milestone 5: human player (done, 2026-12-31)
 

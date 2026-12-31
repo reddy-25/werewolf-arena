@@ -29,6 +29,8 @@ services:
     profiles: [litellm]
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     env_file: [{path: .env, required: false}]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
     volumes: ["./infra/litellm.yaml:/app/config.yaml:ro"]
     ports: ["127.0.0.1:8240:4000"]
     extra_hosts: ["host.docker.internal:host-gateway"]
