@@ -21,7 +21,7 @@ Non-goals (for now): real-time spectating, user accounts, variable role sets bey
  client ──► │ controllers ─► GameService ─► GameWorker      │
             │                     │            │ (asyncio,  │
             │                     ▼            ▼  bounded)  │
-            │               repositories ◄── GameRunner ──► Player (random | scripted | llm | human*)
+            │               repositories ◄── GameRunner ──► Player (random | scripted | llm | human)
             └─────────────────────┼──────────────│─────────┘            │
                                   ▼              ▼                      ▼
                               Postgres     GameEngine (pure)       ModelRouter ─► Ollama (host)
@@ -32,14 +32,15 @@ Non-goals (for now): real-time spectating, user accounts, variable role sets bey
  werewolf worker (queue mode) ── claims queued games from Postgres (SKIP LOCKED leases), resumes by replay
  werewolf report / site ── tournament exports ─► static replay viewer + leaderboard on GitHub Pages
 ```
-`*` = later milestone.
+Human seats: GameRunner ──events──► HumanHub ──WebSocket /games/{id}/play──► browser (/play)
 
 Components
 - **GameEngine** (`app/domain`): the domain core and the only source of truth. Pure Python: no I/O, no clock, no
   global randomness. It exposes the pending decision, validates and applies actions, emits events, and builds each
   player's view.
 - **Players** (`app/services`): one `Player` protocol. `RandomPlayer` and `ScriptedPlayer` for tests and baselines,
-  `LLMPlayer` for models, and later a `HumanPlayer` that resolves its decision from an HTTP/WebSocket request.
+  `LLMPlayer` for models, and `HumanPlayer`, which sends the request over a WebSocket and waits for the human's action
+  (§3.12).
 - **GameRunner**: drives one game. For each pending decision it asks the right player, applies retry-then-default, and
   persists events and model calls as they happen.
 - **GameService**: validates a game spec, assigns seats, persists the game and roster, hands the game to the worker.
@@ -205,10 +206,12 @@ games' model calls.
 ### 3.7 API
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/games` | Start a game: 7 player specs (`random` or `llm` + model), optional seed, rounds, word cap, max days, polls. 202 + game. 422 for an unknown model or bad roster. |
+| POST | `/games` | Start a game: 7 player specs (`random`, `human`, or `llm` + model [+ variant]), optional seed, rounds, word cap, max days, poll mode, reveal rule. 202 + game, plus a token per human seat. 422 for an unknown model or bad roster. |
 | GET | `/games` | List games, newest first (`limit`, `offset`, `status`). |
 | GET | `/games/{id}` | Status, result, totals, roster. Roles are hidden until the game finishes. |
 | GET | `/games/{id}/events` | Full replay log (`public_only=true` for the spoiler-free view). |
+| WS | `/games/{id}/play?seat=&token=` | A human seat: server sends `request` / `events` / `game_over` / `error`; client sends `{"type": "action", "request_id", "action"}`. |
+| GET | `/play` | Minimal browser UI: you plus 6 bots. |
 | POST | `/tournaments` | Create a tournament (name, entrants, games, seed, rules) and play it in the background. |
 | GET | `/tournaments`, `/tournaments/{id}` | Progress: finished, remaining, failed attempts. |
 | POST | `/tournaments/{id}/resume` | Continue an unfinished tournament. |
@@ -263,6 +266,20 @@ chat, night actions, private polls, notes and defaults. With `every_turn` polls 
 - **Fake provider**: `fake/<name>` (enabled with `WW_FAKE_PROVIDER=true`) answers with legal actions read from the
   request schema and charges a cloud-like price, so tournaments, reports and caps run end to end without keys.
 
+### 3.12 Human players
+- `HumanPlayer.decide` puts a `request` message (request id, the decision request, the player's view built from its
+  visible events, the last rejection) on the seat's outbox and awaits the answer with a timeout
+  (`WW_HUMAN_TURN_TIMEOUT_S`, default 180 s). A timeout is an ordinary decision error: one retry, then the safe default.
+- The engine validates a human's action exactly like a bot's, so an illegal target comes back as a new `request` with
+  the rejection message.
+- `HumanHub` keeps the seats in memory: one secret token per seat (returned by `POST /games`, compared in constant
+  time). As the runner's event sink it forwards each new event only to the human seats whose visibility includes it,
+  so the browser sees the game live and never sees hidden events.
+- Request ids make answers idempotent: a reconnect re-sends the open request, and an answer for a stale or duplicated
+  request is refused rather than applied to the wrong decision.
+- Human games run in the API process (they need its WebSocket), so queue mode rejects them; a restore after a restart
+  issues new seat tokens.
+
 ## 4. Milestones
 1. **Engine and first slice (done)**: full rules, scripted/random players, tests (phase order, information hiding,
    doctor save, win conditions, ties, invalid actions, determinism); LLM player with structured output, retry, notes
@@ -274,4 +291,4 @@ chat, night actions, private polls, notes and defaults. With `every_turn` polls 
    per-speech poll swings; leaderboard page. Game resumption by replay; worker processes with `SKIP LOCKED` leases.
 4. **Cloud models and prompts (done; cloud runs not run, no keys)**: Haiku and gpt-4o-mini through the gateway, prompt variants as "agents", cost caps per
    tournament.
-5. **Human player**: `HumanPlayer` behind the same interface, decisions over WebSocket, a minimal play UI.
+5. **Human player (done)**: `HumanPlayer` behind the same interface, decisions over WebSocket, a minimal play UI.

@@ -91,3 +91,24 @@ Decisions taken on the user's behalf
 
 Left: a local agents tournament (one model, three variants) and an end-to-end gateway game with a local model; these
 are heavy jobs and run after the milestone 2 tournament releases the shared lock.
+
+## Milestone 5: human player (done, 2026-12-31)
+
+Built
+- `HumanPlayer` behind the same `Player` protocol; `HumanHub` holds the seats (secret token each) and, as the runner's
+  event sink, streams each new event to the human seats allowed to see it.
+- `WS /games/{id}/play?seat=&token=`: server messages `request` (id, request, view, last rejection), `events`,
+  `game_over`, `error`; client message `{"type": "action", "request_id", "action"}`. Wrong token: close code 4403.
+- `POST /games` accepts `{"kind": "human"}` seats and returns a token and WebSocket path per human seat.
+- `/play`: a single-page UI (no build step): pick the bots, play your seat (target buttons, a speech box, private notes),
+  see the transcript live and the roles at the end.
+- Tests: a human plays a full game over the WebSocket (an illegal target is rejected and retried, no defaults, no
+  hidden events reach the browser, a wrong token is refused); a silent human times out into the default path.
+- Checked end to end against a real uvicorn server (port 8202, separate database): a human seat with 3 fake-model bots
+  and 3 random bots played to game_over over a real WebSocket (16 requests, 51 event messages).
+
+Decisions taken on the user's behalf
+- Request ids on every request: without them a reconnect (which re-sends the open request) let one answer be applied
+  to the next decision. Found by the WebSocket test.
+- Turn timeout 180 s, then the usual retry and safe default, so an idle browser cannot stall a game forever.
+- Human games stay in the API process; queue mode rejects them.

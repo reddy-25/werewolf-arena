@@ -66,6 +66,9 @@ werewolf site --bench bench --out _site                      # the static replay
 WW_RUN_MODE=queue werewolf worker --slots 2
 ```
 
+Play against the bots: open http://localhost:8201/play, choose the bots (`random` or a model id) and start. Your seat
+talks to the server over a WebSocket (`/games/{id}/play`), and the engine treats your actions exactly like a model's.
+
 Agents and budgets: an entrant can be `model#variant`, a model with a named prompt strategy (`strategist`, `evidence`),
 so the leaderboard can compare prompts on one model. `--cost-cap 2.50` stops a tournament before its spend would
 cross $2.50. Gateway model names and prices come from the same `infra/litellm.yaml` the LiteLLM gateway loads.
@@ -82,10 +85,10 @@ WW_TEST_DATABASE_URL=postgresql+asyncpg://werewolf:werewolf@localhost:8232/werew
 
 Layout:
 - `app/domain`: the engine, rules, roles, actions, views and metrics. It is pure and does no I/O.
-- `app/services`: the runner, the worker, the players and the prompts.
+- `app/services`: the runner, the workers, the players (random, LLM, human) and the prompts.
 - `app/repositories`: the storage protocols, with Postgres and in-memory implementations.
 - `app/llm`: the provider adapter.
-- `app/site`: the static replay viewer and its builder.
+- `app/site`: the static replay viewer and its builder; `app/web`: the play page.
 - `app/controllers` and `app/models`: the API and its schemas.
 - `app/core`: config, logging, telemetry and DI.
 
