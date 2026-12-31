@@ -22,6 +22,7 @@ from app.services.game_runner import GameRunner
 from app.services.games import GameService
 from app.services.players import PlayerFactory
 from app.services.prompts import PromptBuilder
+from app.services.queue_worker import QueueWorker
 from app.services.tournaments import TournamentService
 from app.services.worker import GameWorker
 
@@ -41,6 +42,11 @@ class Container:
     worker: GameWorker
     games: GameService
     tournaments: TournamentService
+    clock: Callable[[], datetime]
+
+    def queue_worker(self, owner: str) -> QueueWorker:
+        return QueueWorker(self.repos.games, self.games, self.clock, owner=owner,
+                           lease_seconds=self.settings.lease_seconds, poll_seconds=self.settings.worker_poll_seconds)
 
     async def aclose(self) -> None:
         await self.worker.shutdown()
@@ -63,6 +69,6 @@ def build_container(settings: Settings, *, in_memory: bool = False, clock: Calla
     factory = PlayerFactory(router, PromptBuilder(), settings.llm_temperature)
     worker = GameWorker(settings.max_concurrent_games)
     runner = GameRunner(repos, tracer, clock, settings.max_action_retries)
-    games = GameService(repos, runner, factory, worker, clock)
+    games = GameService(repos, runner, factory, worker, clock, queue_mode=settings.run_mode == "queue")
     tournaments = TournamentService(repos, games, clock)
-    return Container(settings, http, provider, db, repos, router, worker, games, tournaments)
+    return Container(settings, http, provider, db, repos, router, worker, games, tournaments, clock)

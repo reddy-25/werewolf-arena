@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,6 +16,10 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = 8192
     max_concurrent_games: int = Field(default=2, ge=1)
     max_action_retries: int = Field(default=1, ge=0)
+    # inline: the API process runs games itself. queue: the API only enqueues; `werewolf worker` processes play.
+    run_mode: Literal["inline", "queue"] = "inline"
+    lease_seconds: float = Field(default=120.0, gt=0)
+    worker_poll_seconds: float = Field(default=2.0, gt=0)
     log_level: str = "INFO"
     log_json: bool = True
     otel_endpoint: str | None = None

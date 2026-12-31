@@ -4,6 +4,7 @@ import pytest
 
 from app.domain.actions import DecisionKind, Kill, Protect, Speak, Vote
 from app.domain.config import PollMode, RevealOnDeath
+from app.domain.engine import GameEngine
 from app.domain.errors import ConfigError, GameOverError, InvalidActionError
 from app.domain.events import EventType
 from app.domain.roles import Role, Team
@@ -216,3 +217,17 @@ def test_unplayable_config_is_rejected():
 
 def _first_legal(req):
     return random_action(req, random.Random(0))
+
+
+def test_replaying_the_action_log_rebuilds_the_same_game():
+    original = new_engine(seed=8)
+    rng = random.Random(1)
+    while original.pending is not None:
+        if original.pending.kind is DecisionKind.KILL and rng.random() < 0.5:
+            original.submit_default("model gave up")  # defaults use the engine RNG and must replay identically
+        else:
+            original.submit(random_action(original.pending, rng))
+    copy = GameEngine(NAMES, original.config, 8)
+    copy.replay(original.actions)
+    assert [e.to_dict() for e in copy.events] == [e.to_dict() for e in original.events]
+    assert copy.result == original.result

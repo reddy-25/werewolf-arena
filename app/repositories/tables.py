@@ -51,8 +51,11 @@ games = Table(
     Column("wall_ms", Float, nullable=False, server_default="0"),
     Column("tournament_id", UUID(as_uuid=True), ForeignKey("tournaments.id", ondelete="CASCADE")),
     Column("tournament_index", Integer),
+    Column("lease_owner", String(64)),
+    Column("lease_until", DateTime(timezone=True)),
     Index("ix_games_status_created", "status", "created_at"),
     Index("ix_games_tournament", "tournament_id", "tournament_index"),
+    Index("ix_games_claim", "status", "lease_until", "created_at"),
 )
 
 players = Table(
@@ -78,6 +81,16 @@ events = Table(
     Column("visibility", JSONB, nullable=False),
     Column("payload", JSONB, nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
+game_actions = Table(
+    "game_actions",
+    metadata,
+    Column("game_id", UUID(as_uuid=True), ForeignKey("games.id", ondelete="CASCADE"), primary_key=True),
+    Column("idx", Integer, primary_key=True),
+    Column("player", String(32), nullable=False),
+    Column("action", JSONB, nullable=False),
+    Column("defaulted", Text),
 )
 
 model_calls = Table(

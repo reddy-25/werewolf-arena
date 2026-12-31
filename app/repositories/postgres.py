@@ -1,9 +1,10 @@
 import uuid
 from collections.abc import Sequence
 from dataclasses import asdict, fields
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import case, func, select, update
+from sqlalchemy import and_, case, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.repositories import tables as t
@@ -71,19 +72,42 @@ class PostgresGameRepository:
             rows = (await conn.execute(query)).all()
         return [_game_from_row(r) for r in rows]
 
-    async def fail_running(self, reason: str) -> int:
-        query = (update(t.games).where(t.games.c.status == GameStatus.RUNNING.value)
-                 .values(status=GameStatus.FAILED.value, error=reason))
-        async with self._engine.begin() as conn:
-            result = await conn.execute(query)
-        return int(result.rowcount)
-
     async def for_tournament(self, tournament_id: uuid.UUID) -> list[GameRecord]:
         query = (select(t.games).where(t.games.c.tournament_id == tournament_id)
                  .order_by(t.games.c.tournament_index, t.games.c.created_at))
         async with self._engine.connect() as conn:
             rows = (await conn.execute(query)).all()
         return [_game_from_row(r) for r in rows]
+
+    async def requeue_running(self) -> list[uuid.UUID]:
+        """Games the API process was running in-process (no lease) when it stopped go back to the queue."""
+        g = t.games.c
+        query = (update(t.games).where(g.status == GameStatus.RUNNING.value, g.lease_until.is_(None))
+                 .values(status=GameStatus.QUEUED.value).returning(g.id))
+        async with self._engine.begin() as conn:
+            return [r[0] for r in (await conn.execute(query)).all()]
+
+    async def claim(self, owner: str, now: datetime, lease_until: datetime) -> GameRecord | None:
+        """Atomically take the oldest queued game, or a running game whose lease expired. SKIP LOCKED lets many
+        workers claim at once without blocking on each other or taking the same game."""
+        g = t.games.c
+        claimable = (select(g.id)
+                     .where(or_(g.status == GameStatus.QUEUED.value,
+                                and_(g.status == GameStatus.RUNNING.value, g.lease_until < now)))
+                     .order_by(g.created_at).limit(1).with_for_update(skip_locked=True).scalar_subquery())
+        query = (update(t.games).where(g.id == claimable)
+                 .values(status=GameStatus.RUNNING.value, lease_owner=owner, lease_until=lease_until)
+                 .returning(*t.games.c))
+        async with self._engine.begin() as conn:
+            row = (await conn.execute(query)).first()
+        return _game_from_row(row) if row else None
+
+    async def heartbeat(self, game_id: uuid.UUID, owner: str, lease_until: datetime) -> bool:
+        g = t.games.c
+        query = (update(t.games).where(g.id == game_id, g.lease_owner == owner, g.status == GameStatus.RUNNING.value)
+                 .values(lease_until=lease_until))
+        async with self._engine.begin() as conn:
+            return bool((await conn.execute(query)).rowcount)
 
 
 class PostgresEventRepository:
@@ -104,6 +128,28 @@ class PostgresEventRepository:
             rows = (await conn.execute(query)).all()
         return [{"seq": r.seq, "day": r.day, "phase": r.phase, "type": r.type, "actor": r.actor,
                  "visibility": r.visibility, "payload": r.payload} for r in rows]
+
+
+class PostgresActionRepository:
+    def __init__(self, engine: AsyncEngine) -> None:
+        self._engine = engine
+
+    async def append(self, game_id: uuid.UUID, start: int, actions: Sequence[dict[str, Any]]) -> None:
+        if not actions:
+            return
+        rows = [{"game_id": game_id, "idx": start + i, "player": a["player"], "action": a["action"],
+                 "defaulted": a["defaulted"]} for i, a in enumerate(actions)]
+        async with self._engine.begin() as conn:
+            # A resumed game rewrites its log from `start`; anything after it belonged to the lost run.
+            await conn.execute(delete(t.game_actions).where(t.game_actions.c.game_id == game_id,
+                                                            t.game_actions.c.idx >= start))
+            await conn.execute(t.game_actions.insert(), rows)
+
+    async def for_game(self, game_id: uuid.UUID) -> list[dict[str, Any]]:
+        a = t.game_actions.c
+        async with self._engine.connect() as conn:
+            rows = (await conn.execute(select(t.game_actions).where(a.game_id == game_id).order_by(a.idx))).all()
+        return [{"player": r.player, "action": r.action, "defaulted": r.defaulted} for r in rows]
 
 
 class PostgresModelCallRepository:
@@ -201,4 +247,5 @@ class PostgresTournamentRepository:
 
 def postgres_repositories(engine: AsyncEngine) -> Repositories:
     return Repositories(PostgresGameRepository(engine), PostgresEventRepository(engine),
-                        PostgresModelCallRepository(engine), PostgresTournamentRepository(engine))
+                        PostgresModelCallRepository(engine), PostgresTournamentRepository(engine),
+                        PostgresActionRepository(engine))

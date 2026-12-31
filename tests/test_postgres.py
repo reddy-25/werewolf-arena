@@ -57,7 +57,7 @@ async def test_a_full_game_round_trips_through_postgres(db):
     calls = await service.model_calls(game.id)
     assert len(calls) == game.model_calls and all(c["player"] == "Ada" for c in calls)
     assert [g.id for g in await service.list_page(10, 0, GameStatus.FINISHED)] == [game.id]
-    assert await repos.games.fail_running("restart") == 0
+    assert await repos.games.requeue_running() == []
     async with db.connect() as conn:
         assert (await conn.execute(text("select count(*) from events"))).scalar() == len(events)
 
@@ -75,3 +75,32 @@ async def test_a_tournament_resumes_and_reports_from_postgres(db):
     report = (await service.report(t.id, bootstrap_samples=20)).to_dict()
     assert report["cost"]["model_calls"] == sum(g["model_calls"] for g in report["games"]) > 0
     assert report["cost"]["by_model"]["ollama/fake"]["prompt_tokens"] == 100 * report["cost"]["model_calls"]
+
+
+async def test_workers_claim_with_skip_locked_leases_and_take_over_expired_ones(db):
+    from datetime import timedelta
+
+    from app.services.queue_worker import QueueWorker
+
+    repos = postgres_repositories(db)
+    router = ModelRouter(NoOpTracer(), ollama=FakeLLM(), gateway=None)
+    games = GameService(repos, GameRunner(repos, NoOpTracer(), fixed_clock), PlayerFactory(router, PromptBuilder(), 0.7),
+                        GameWorker(1), fixed_clock, queue_mode=True)
+    spec = GameSpec([PlayerSpec("random")] * 7, seed=1, config=GameConfig(discussion_rounds=1))
+    created = [await games.create(spec) for _ in range(3)]
+    assert {g.status for g in created} == {GameStatus.QUEUED}
+
+    now = fixed_clock()
+    claims = await asyncio.gather(*(repos.games.claim(f"w{i}", now, now + timedelta(seconds=60)) for i in range(4)))
+    claimed = [c for c in claims if c is not None]
+    assert len(claimed) == 3 and len({c.id for c in claimed}) == 3  # nobody got the same game, one claim got none
+    first = claimed[0]
+    assert not await repos.games.heartbeat(first.id, "someone-else", now + timedelta(seconds=90))
+    assert await repos.games.claim("w9", now + timedelta(seconds=30), now + timedelta(seconds=90)) is None
+    taken = await repos.games.claim("w9", now + timedelta(seconds=61), now + timedelta(seconds=120))
+    assert taken is not None and taken.lease_owner == "w9"  # an expired lease is taken over
+
+    worker = QueueWorker(repos.games, games, lambda: now + timedelta(seconds=200), owner="drain", lease_seconds=60,
+                         poll_seconds=0.01)
+    assert await worker.drain() == 3  # every lease has expired by now, so the worker resumes all three
+    assert {(await repos.games.get(g.id)).status for g in created} == {GameStatus.FINISHED}

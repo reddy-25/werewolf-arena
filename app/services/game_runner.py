@@ -1,7 +1,7 @@
 import logging
 import time
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
 
 from opentelemetry import trace
@@ -9,7 +9,7 @@ from opentelemetry.trace import Span, Tracer
 
 from app.domain.actions import DecisionRequest
 from app.domain.engine import GameEngine, GameResult
-from app.repositories.base import NotFoundError, Repositories
+from app.repositories.base import LeaseLostError, NotFoundError, Repositories
 from app.repositories.records import GameStatus
 from app.services.player import Decision, Player
 
@@ -26,14 +26,18 @@ class GameRunner:
         self._clock = clock
         self._max_retries = max_retries
 
-    async def run(self, game_id: uuid.UUID, engine: GameEngine, players: Mapping[str, Player]) -> GameResult:
+    async def run(self, game_id: uuid.UUID, engine: GameEngine, players: Mapping[str, Player], *,
+                  persisted: tuple[int, int] = (0, 0), heartbeat: Callable[[], Awaitable[None]] | None = None,
+                  ) -> GameResult:
+        """Play `engine` to the end. For a resumed game, `persisted` is (events, actions) already stored and the
+        engine has been replayed up to that point. `heartbeat` is awaited after every decision (worker leases)."""
         game = await self._repos.games.get(game_id)
         if game is None:
             raise NotFoundError(str(game_id))
-        game.status, game.started_at = GameStatus.RUNNING, self._clock()
+        game.status = GameStatus.RUNNING
+        game.started_at = game.started_at or self._clock()
         await self._repos.games.save(game)
-        started = time.perf_counter()
-        persisted = 0
+        started = time.perf_counter() - game.wall_ms / 1000
         try:
             with self._tracer.start_as_current_span("game", attributes={"game.id": str(game_id), "game.seed": engine.seed}):
                 phase_span: Span | None = None
@@ -47,9 +51,14 @@ class GameRunner:
                     with trace.use_span(phase_span, end_on_exit=False):  # type: ignore[arg-type]
                         await self._resolve(game_id, engine, players[request.player], request)
                     persisted = await self._flush(game_id, engine, persisted)
+                    if heartbeat is not None:
+                        await heartbeat()
                 if phase_span is not None:
                     phase_span.end()
             persisted = await self._flush(game_id, engine, persisted)
+        except LeaseLostError:
+            log.warning("lease lost; another worker owns the game now", extra={"game_id": str(game_id)})
+            raise
         except Exception as exc:
             await self._flush(game_id, engine, persisted)
             await self._finish(game_id, started, error=f"{type(exc).__name__}: {exc}")
@@ -81,11 +90,16 @@ class GameRunner:
         for call in decision.calls:
             await self._repos.calls.add(game_id, player, seq, call)
 
-    async def _flush(self, game_id: uuid.UUID, engine: GameEngine, persisted: int) -> int:
-        new = engine.events[persisted:]
+    async def _flush(self, game_id: uuid.UUID, engine: GameEngine, persisted: tuple[int, int]) -> tuple[int, int]:
+        """Store new actions, then new events. Actions go first, so the stored events never run ahead of the action
+        log a resume replays."""
+        events, actions = persisted
+        if len(engine.actions) > actions:
+            await self._repos.actions.append(game_id, actions, engine.actions[actions:])
+        new = engine.events[events:]
         if new:
             await self._repos.events.append(game_id, [e.to_dict() for e in new])
-        return len(engine.events)
+        return len(engine.events), len(engine.actions)
 
     async def _finish(self, game_id: uuid.UUID, started: float, *, result: GameResult | None = None,
                       error: str | None = None) -> None:
@@ -94,6 +108,7 @@ class GameRunner:
             raise NotFoundError(str(game_id))
         totals = await self._repos.calls.totals(game_id)
         game.finished_at = self._clock()
+        game.lease_owner = game.lease_until = None
         game.wall_ms = (time.perf_counter() - started) * 1000
         game.model_calls = totals.calls
         game.prompt_tokens = totals.prompt_tokens

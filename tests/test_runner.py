@@ -80,3 +80,42 @@ async def test_a_crashing_player_marks_the_game_failed(repos, runner):
     game = await repos.games.get(game_id)
     assert game.status is GameStatus.FAILED and "boom" in game.error
     assert await repos.events.for_game(game_id)  # setup events are kept for debugging
+
+
+async def test_an_interrupted_game_resumes_from_its_action_log(repos, runner):
+    """Kill the game mid-way (as a process restart would), then resume it by replay in a fresh service."""
+    from opentelemetry.trace import NoOpTracer
+
+    from app.llm.router import ModelRouter
+    from app.services.games import GameService, GameSpec
+    from app.services.players import PlayerFactory, PlayerSpec
+    from app.services.prompts import PromptBuilder
+    from app.services.worker import GameWorker
+
+    factory = PlayerFactory(ModelRouter(NoOpTracer(), None, None), PromptBuilder(), 0.7)
+    service = GameService(repos, runner, factory, GameWorker(1), fixed_clock)
+    game_id, engine, players, _ = await service.prepare(GameSpec([PlayerSpec("random")] * 7, seed=11))
+
+    class Killed(BaseException):
+        pass
+
+    decisions = 0
+
+    async def dying_heartbeat():
+        nonlocal decisions
+        decisions += 1
+        if decisions == 25:
+            raise Killed
+
+    with contextlib.suppress(Killed):
+        await runner.run(game_id, engine, players, heartbeat=dying_heartbeat)
+    assert (await repos.games.get(game_id)).status is GameStatus.RUNNING
+    stored = await repos.events.for_game(game_id)
+    assert len(await repos.actions.for_game(game_id)) == 25
+
+    assert await service.resume_interrupted() == 1
+    await service._worker.wait_idle()
+    game = await repos.games.get(game_id)
+    final = await repos.events.for_game(game_id)
+    assert game.status is GameStatus.FINISHED and final[:len(stored)] == stored
+    assert [e["seq"] for e in final] == list(range(len(final))) and final[-1]["type"] == "game_ended"

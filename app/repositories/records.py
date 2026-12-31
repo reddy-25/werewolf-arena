@@ -32,6 +32,8 @@ class GameRecord:
     wall_ms: float = 0.0
     tournament_id: uuid.UUID | None = None
     tournament_index: int | None = None
+    lease_owner: str | None = None  # the worker process running the game (queue mode)
+    lease_until: datetime | None = None  # another worker may take the game over after this
 
 
 @dataclass(frozen=True, slots=True)

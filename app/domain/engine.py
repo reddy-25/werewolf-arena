@@ -11,7 +11,18 @@ from collections.abc import Generator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from app.domain.actions import Action, DecisionKind, DecisionRequest, Inspect, Kill, Protect, Speak, Suspect, Vote
+from app.domain.actions import (
+    ACTION_ADAPTER,
+    Action,
+    DecisionKind,
+    DecisionRequest,
+    Inspect,
+    Kill,
+    Protect,
+    Speak,
+    Suspect,
+    Vote,
+)
 from app.domain.config import GameConfig, PollMode, RevealOnDeath
 from app.domain.errors import ConfigError, GameOverError, InvalidActionError
 from app.domain.events import Event, EventType, Phase, Visibility
@@ -48,6 +59,8 @@ class GameEngine:
         self.roles: dict[str, Role] = dict(zip(names, roles, strict=True))
         self.alive: list[str] = list(names)
         self.events: list[Event] = []
+        # Every applied action in order. Seed + roles + this log replay the game exactly (see replay()).
+        self.actions: list[dict[str, Any]] = []
         self.phase = Phase.SETUP
         self.day = 0
         self.result: GameResult | None = None
@@ -92,6 +105,12 @@ class GameEngine:
         if error is not None:
             raise InvalidActionError(error)
         start = len(self.events)
+        self._apply(action, defaulted=None)
+        return self.events[start:]
+
+    def _apply(self, action: Action, defaulted: str | None) -> None:
+        assert self._pending is not None
+        self.actions.append({"player": self._pending.player, "action": action.model_dump(), "defaulted": defaulted})
         if action.notes and action.notes.strip():
             self._emit(EventType.NOTE, Visibility.only(self._pending.player), self._pending.player,
                        {"text": _cap_words(action.notes.strip(), 40)[0]})
@@ -99,7 +118,6 @@ class GameEngine:
             self._pending = self._script.send(action)
         except StopIteration:
             self._pending = None
-        return self.events[start:]
 
     def default_action(self) -> Action:
         """The safe fallback when a player cannot produce a valid action. Random choices use the seeded RNG."""
@@ -128,8 +146,19 @@ class GameEngine:
         action = self.default_action()
         self._emit(EventType.ACTION_DEFAULTED, Visibility.nobody(), req.player,
                    {"kind": req.kind.value, "reason": reason, "action": action.model_dump()})
-        self.submit(action)
+        self._apply(action, defaulted=reason)
         return self.events[start:]
+
+    def replay(self, actions: Sequence[dict[str, Any]]) -> None:
+        """Re-apply a stored action log to a fresh engine with the same seed and roles. Defaults are recomputed from
+        the seeded RNG, so they come out the same as in the original game."""
+        for entry in actions:
+            if self._pending is None or entry["player"] != self._pending.player:
+                raise InvalidActionError(f"replay diverged at action {len(self.actions)}")
+            if entry["defaulted"] is not None:
+                self.submit_default(entry["defaulted"])
+            else:
+                self.submit(ACTION_ADAPTER.validate_python(entry["action"]))
 
     # ---- the rules --------------------------------------------------------------------------------------------------
 

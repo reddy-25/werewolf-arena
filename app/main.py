@@ -19,9 +19,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings.log_level, settings.log_json)
         c = container or build_container(settings)
-        interrupted = await c.repos.games.fail_running("interrupted by a restart")
-        if interrupted:
-            log.warning("marked interrupted games as failed", extra={"count": interrupted})
+        resumed = await c.games.resume_interrupted()
+        if resumed:
+            log.warning("resuming games interrupted by a restart", extra={"count": resumed})
         app.state.container = c
         yield
         await c.aclose()

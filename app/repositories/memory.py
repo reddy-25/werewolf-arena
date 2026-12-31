@@ -2,6 +2,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import datetime
 from typing import Any
 
 from app.repositories.base import NotFoundError, Repositories
@@ -42,15 +43,30 @@ class InMemoryGameRepository:
         games = [g for g in games if status is None or g.status is status]
         return [replace(g) for g in games[offset:offset + limit]]
 
-    async def fail_running(self, reason: str) -> int:
-        stuck = [g for g in self._games.values() if g.status is GameStatus.RUNNING]
-        for g in stuck:
-            g.status, g.error = GameStatus.FAILED, reason
-        return len(stuck)
-
     async def for_tournament(self, tournament_id: uuid.UUID) -> list[GameRecord]:
         games = [g for g in self._games.values() if g.tournament_id == tournament_id]
         return [replace(g) for g in sorted(games, key=lambda g: (g.tournament_index or 0, g.created_at))]
+
+    async def requeue_running(self) -> list[uuid.UUID]:
+        stuck = [g for g in self._games.values() if g.status is GameStatus.RUNNING and g.lease_until is None]
+        for g in stuck:
+            g.status = GameStatus.QUEUED
+        return [g.id for g in stuck]
+
+    async def claim(self, owner: str, now: datetime, lease_until: datetime) -> GameRecord | None:
+        for g in sorted(self._games.values(), key=lambda g: g.created_at):
+            expired = g.status is GameStatus.RUNNING and g.lease_until is not None and g.lease_until < now
+            if g.status is GameStatus.QUEUED or expired:
+                g.status, g.lease_owner, g.lease_until = GameStatus.RUNNING, owner, lease_until
+                return replace(g)
+        return None
+
+    async def heartbeat(self, game_id: uuid.UUID, owner: str, lease_until: datetime) -> bool:
+        g = self._games.get(game_id)
+        if g is None or g.lease_owner != owner or g.status is not GameStatus.RUNNING:
+            return False
+        g.lease_until = lease_until
+        return True
 
 
 class InMemoryEventRepository:
@@ -62,6 +78,19 @@ class InMemoryEventRepository:
 
     async def for_game(self, game_id: uuid.UUID) -> list[dict[str, Any]]:
         return list(self._events.get(game_id, []))
+
+
+class InMemoryActionRepository:
+    def __init__(self) -> None:
+        self._actions: dict[uuid.UUID, list[dict[str, Any]]] = defaultdict(list)
+
+    async def append(self, game_id: uuid.UUID, start: int, actions: Sequence[dict[str, Any]]) -> None:
+        log = self._actions[game_id]
+        del log[start:]
+        log.extend(actions)
+
+    async def for_game(self, game_id: uuid.UUID) -> list[dict[str, Any]]:
+        return list(self._actions.get(game_id, []))
 
 
 class InMemoryModelCallRepository:
@@ -138,4 +167,4 @@ def totals_of(calls: Sequence[dict[str, Any]]) -> CallTotals:
 
 def in_memory_repositories() -> Repositories:
     return Repositories(InMemoryGameRepository(), InMemoryEventRepository(), InMemoryModelCallRepository(),
-                        InMemoryTournamentRepository())
+                        InMemoryTournamentRepository(), InMemoryActionRepository())
