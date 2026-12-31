@@ -36,14 +36,17 @@ class GameRunner:
 
     async def run(self, game_id: uuid.UUID, engine: GameEngine, players: Mapping[str, Player], *,
                   persisted: tuple[int, int] = (0, 0), heartbeat: Callable[[], Awaitable[None]] | None = None,
-                  ) -> GameResult:
+                  owner: str | None = None) -> GameResult:
         """Play `engine` to the end. For a resumed game, `persisted` is (events, actions) already stored and the
-        engine has been replayed up to that point. `heartbeat` is awaited after every decision (worker leases)."""
+        engine has been replayed up to that point. `heartbeat` is awaited after every decision (worker leases).
+        `owner` names the process running an unleased game, so only that process resumes it after a restart."""
         game = await self._repos.games.get(game_id)
         if game is None:
             raise NotFoundError(str(game_id))
         game.status = GameStatus.RUNNING
         game.started_at = game.started_at or self._clock()
+        if owner is not None:
+            game.lease_owner = owner
         await self._repos.games.save(game)
         started = time.perf_counter() - game.wall_ms / 1000
         try:

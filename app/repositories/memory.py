@@ -47,8 +47,9 @@ class InMemoryGameRepository:
         games = [g for g in self._games.values() if g.tournament_id == tournament_id]
         return [replace(g) for g in sorted(games, key=lambda g: (g.tournament_index or 0, g.created_at))]
 
-    async def requeue_running(self) -> list[uuid.UUID]:
-        stuck = [g for g in self._games.values() if g.status is GameStatus.RUNNING and g.lease_until is None]
+    async def requeue_running(self, owner: str) -> list[uuid.UUID]:
+        stuck = [g for g in self._games.values()
+                 if g.status is GameStatus.RUNNING and g.lease_until is None and g.lease_owner == owner]
         for g in stuck:
             g.status = GameStatus.QUEUED
         return [g.id for g in stuck]

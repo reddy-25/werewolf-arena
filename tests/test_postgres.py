@@ -57,7 +57,7 @@ async def test_a_full_game_round_trips_through_postgres(db):
     calls = await service.model_calls(game.id)
     assert len(calls) == game.model_calls and all(c["player"] == "Ada" for c in calls)
     assert [g.id for g in await service.list_page(10, 0, GameStatus.FINISHED)] == [game.id]
-    assert await repos.games.requeue_running() == []
+    assert await repos.games.requeue_running("api") == []
     async with db.connect() as conn:
         assert (await conn.execute(text("select count(*) from events"))).scalar() == len(events)
 

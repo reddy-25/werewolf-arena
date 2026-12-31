@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 async def _main(args: argparse.Namespace) -> int:
-    settings = Settings()
+    settings = Settings(instance_id=f"cli-{socket.gethostname()}-{os.getpid()}")
     configure_logging(args.log_level or settings.log_level, as_json=False)
     container = build_container(settings, in_memory=args.memory)
     commands = {"run": cmd_run, "tournament": cmd_tournament, "report": cmd_report, "worker": cmd_worker}

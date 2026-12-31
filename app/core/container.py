@@ -81,6 +81,7 @@ def build_container(settings: Settings, *, in_memory: bool = False, clock: Calla
     worker = GameWorker(settings.max_concurrent_games)
     humans = HumanHub(settings.human_turn_timeout_s)
     runner = GameRunner(repos, tracer, clock, settings.max_action_retries, sink=humans)
-    games = GameService(repos, runner, factory, worker, clock, queue_mode=settings.run_mode == "queue", humans=humans)
+    games = GameService(repos, runner, factory, worker, clock, queue_mode=settings.run_mode == "queue", humans=humans,
+                        owner=settings.instance_id)
     tournaments = TournamentService(repos, games, clock)
     return Container(settings, http, provider, db, repos, router, worker, games, tournaments, clock, humans)

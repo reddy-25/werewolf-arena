@@ -79,10 +79,12 @@ class PostgresGameRepository:
             rows = (await conn.execute(query)).all()
         return [_game_from_row(r) for r in rows]
 
-    async def requeue_running(self) -> list[uuid.UUID]:
-        """Games the API process was running in-process (no lease) when it stopped go back to the queue."""
+    async def requeue_running(self, owner: str) -> list[uuid.UUID]:
+        """Games that `owner` was running in-process (no lease) when it stopped go back to the queue. Games run by
+        another process (a CLI tournament, say) carry a different owner and are left alone."""
         g = t.games.c
-        query = (update(t.games).where(g.status == GameStatus.RUNNING.value, g.lease_until.is_(None))
+        query = (update(t.games).where(g.status == GameStatus.RUNNING.value, g.lease_until.is_(None),
+                                       g.lease_owner == owner)
                  .values(status=GameStatus.QUEUED.value).returning(g.id))
         async with self._engine.begin() as conn:
             return [r[0] for r in (await conn.execute(query)).all()]

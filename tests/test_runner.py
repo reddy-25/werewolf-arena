@@ -108,12 +108,18 @@ async def test_an_interrupted_game_resumes_from_its_action_log(repos, runner):
             raise Killed
 
     with contextlib.suppress(Killed):
-        await runner.run(game_id, engine, players, heartbeat=dying_heartbeat)
+        await runner.run(game_id, engine, players, heartbeat=dying_heartbeat, owner="api")
+    # A game another process is running (a CLI tournament) must not be taken over by the API's restart.
+    other_id, other_engine, other_players, _ = await service.prepare(GameSpec([PlayerSpec("random")] * 7, seed=12))
+    decisions = 0
+    with contextlib.suppress(Killed):
+        await runner.run(other_id, other_engine, other_players, heartbeat=dying_heartbeat, owner="cli-123")
     assert (await repos.games.get(game_id)).status is GameStatus.RUNNING
     stored = await repos.events.for_game(game_id)
     assert len(await repos.actions.for_game(game_id)) == 25
 
-    assert await service.resume_interrupted() == 1
+    assert await service.resume_interrupted() == 1  # only the API's own game
+    assert (await repos.games.get(other_id)).status is GameStatus.RUNNING
     await service._worker.wait_idle()
     game = await repos.games.get(game_id)
     final = await repos.events.for_game(game_id)

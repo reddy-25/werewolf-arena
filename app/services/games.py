@@ -30,7 +30,8 @@ class GameSpec:
 
 class GameService:
     def __init__(self, repos: Repositories, runner: GameRunner, factory: PlayerFactory, worker: GameWorker,
-                 clock: Callable[[], datetime], *, queue_mode: bool = False, humans: HumanHub | None = None) -> None:
+                 clock: Callable[[], datetime], *, queue_mode: bool = False, humans: HumanHub | None = None,
+                 owner: str = "api") -> None:
         """With queue_mode, created games stay 'queued' in the database for `werewolf worker` processes to claim;
         otherwise the in-process worker runs them."""
         self._repos = repos
@@ -40,6 +41,7 @@ class GameService:
         self._clock = clock
         self._queue_mode = queue_mode
         self._humans = humans
+        self._owner = owner  # marks the games this process runs in-process, for resume after a restart
 
     def human_seats(self, game_id: uuid.UUID) -> list[tuple[str, str]]:
         """(name, token) for each human seat of a game; the token authorises that seat's WebSocket."""
@@ -52,7 +54,7 @@ class GameService:
         """Validate and persist a game, then hand it to the worker. Returns immediately with status 'queued'."""
         game_id, engine, players, record = await self.prepare(spec)
         if not self._queue_mode:
-            self._worker.submit(game_id, lambda: self._runner.run(game_id, engine, players))
+            self._worker.submit(game_id, lambda: self._runner.run(game_id, engine, players, owner=self._owner))
         return record
 
     async def restore(self, game_id: uuid.UUID) -> tuple[GameEngine, dict[str, Player], tuple[int, int]]:
@@ -80,15 +82,18 @@ class GameService:
                    for p in roster}
         return engine, players, (len(stored), len(actions))
 
-    async def run_existing(self, game_id: uuid.UUID, heartbeat: Callable[[], Awaitable[None]] | None = None) -> None:
-        """Run a stored game from wherever its log ends: from the start for a queued game, mid-game for a resume."""
+    async def run_existing(self, game_id: uuid.UUID, heartbeat: Callable[[], Awaitable[None]] | None = None,
+                           *, leased: bool = False) -> None:
+        """Run a stored game from wherever its log ends: from the start for a queued game, mid-game for a resume.
+        `leased`: a queue worker holds the game's lease (it set the owner when it claimed the game)."""
         engine, players, persisted = await self.restore(game_id)
-        await self._runner.run(game_id, engine, players, persisted=persisted, heartbeat=heartbeat)
+        await self._runner.run(game_id, engine, players, persisted=persisted, heartbeat=heartbeat,
+                               owner=None if leased else self._owner)
 
     async def resume_interrupted(self) -> int:
         """At API startup (inline mode): games that were running in this process when it stopped are replayed from
         their action log and continue in the in-process worker."""
-        ids = await self._repos.games.requeue_running()
+        ids = await self._repos.games.requeue_running(self._owner)
         if not self._queue_mode:
             for game_id in ids:
                 self._worker.submit(game_id, lambda gid=game_id: self.run_existing(gid))  # type: ignore[misc]
@@ -104,7 +109,7 @@ class GameService:
             if guard is not None:
                 await guard(game_id)
 
-        await self._runner.run(game_id, engine, players, heartbeat=heartbeat if guard else None)
+        await self._runner.run(game_id, engine, players, heartbeat=heartbeat if guard else None, owner=self._owner)
         return await self.get(game_id)
 
     async def prepare(self, spec: GameSpec) -> tuple[uuid.UUID, GameEngine, dict[str, Any], GameRecord]:

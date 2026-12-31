@@ -48,7 +48,7 @@ class QueueWorker:
                 raise LeaseLostError(str(game.id))
 
         try:
-            await self._games.run_existing(game.id, heartbeat=heartbeat)
+            await self._games.run_existing(game.id, heartbeat=heartbeat, leased=True)
         except LeaseLostError:
             pass
         except Exception:
