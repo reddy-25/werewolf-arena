@@ -44,8 +44,10 @@ Components
   persists events and model calls as they happen.
 - **GameService**: validates a game spec, assigns seats, persists the game and roster, hands the game to the worker.
 - **GameWorker**: runs games as background tasks with bounded concurrency.
-- **ModelRouter** (`app/llm`): one adapter for every model; `ollama/<name>` goes to Ollama directly, any other id to the
-  LiteLLM gateway (OpenAI-compatible). Reports tokens, latency and cost per call.
+- **ModelRouter** (`app/llm`): one adapter for every model; `ollama/<name>` goes to Ollama directly, `fake/<name>` to an
+  in-process fake provider (tests and dry runs), any other id to the LiteLLM gateway (OpenAI-compatible). Reports
+  tokens, latency and cost per call. Gateway model names, prices and per-model parallelism come from the gateway's own
+  config file (§3.11).
 - **Repositories** (`app/repositories`): protocols with Postgres and in-memory implementations.
 - **Controllers** (`app/controllers`): thin FastAPI routers; Pydantic schemas live in `app/models`.
 - **Core** (`app/core`): settings (pydantic-settings, `WW_` prefix), JSON logging, OpenTelemetry, and the composition
@@ -241,6 +243,26 @@ publishes it to GitHub Pages. The leaderboard page shows each tournament's table
 games; the replay page shows the seats, a timeline, the transcript and votes, and a reveal toggle for roles, wolf
 chat, night actions, private polls, notes and defaults. With `every_turn` polls each speech shows its swings.
 
+### 3.11 Gateway, agents and cost caps
+- **One config for gateway and app**: `infra/litellm.yaml` is the LiteLLM gateway's `model_list`. The app reads the same
+  file (`WW_LITELLM_CONFIG`): only its `model_name`s are accepted for the gateway (a typo is a 422 at creation, not a
+  failed game); `model_info.input_cost_per_token` / `output_cost_per_token` price calls when the gateway does not send
+  `x-litellm-response-cost`; `model_info.max_parallel_requests` (our key, ignored by LiteLLM) caps concurrent calls per
+  model in the router.
+- **Gateway client**: 429, 408/409 and 5xx responses and transport errors are retried with exponential backoff and
+  jitter (`WW_GATEWAY_MAX_RETRIES`, default 3), honouring `Retry-After`; other 4xx fail at once. A call that still fails
+  becomes the player's retry-then-default path, so a provider outage never crashes a game.
+- **Agents**: an entrant is `random`, a model id, or `model#variant`, where the variant is a named prompt strategy
+  (`baseline`, `strategist`, `evidence`) appended to the system prompt. The leaderboard ranks agents, so a tournament
+  of `m`, `m#strategist`, `m#evidence` measures whether a prompt helps a given model. The variant is stored per seat
+  (`players.variant`, migration 0004).
+- **Cost caps**: `tournaments.cost_cap_usd`. Spend counts every model call of the tournament, failed games included.
+  Before each game: if spend + mean cost per finished game would cross the cap, the tournament stops with status
+  `capped`. During a game: after every decision the runner's guard compares spend with the cap and aborts the game
+  (marked failed, "CostCapExceeded") once it is reached, so the cap is overshot by at most one model call.
+- **Fake provider**: `fake/<name>` (enabled with `WW_FAKE_PROVIDER=true`) answers with legal actions read from the
+  request schema and charges a cloud-like price, so tournaments, reports and caps run end to end without keys.
+
 ## 4. Milestones
 1. **Engine and first slice (done)**: full rules, scripted/random players, tests (phase order, information hiding,
    doctor save, win conditions, ties, invalid actions, determinism); LLM player with structured output, retry, notes
@@ -250,6 +272,6 @@ chat, night actions, private polls, notes and defaults. With `every_turn` polls 
    tournament cost report; first published local-model tournament.
 3. **Replay viewer (done)**: static site generated from game logs (GitHub Pages): transcript, votes, timeline, reveal toggle,
    per-speech poll swings; leaderboard page. Game resumption by replay; worker processes with `SKIP LOCKED` leases.
-4. **Cloud models and prompts**: Haiku and gpt-4o-mini through the gateway, prompt variants as "agents", cost caps per
+4. **Cloud models and prompts (done; cloud runs not run, no keys)**: Haiku and gpt-4o-mini through the gateway, prompt variants as "agents", cost caps per
    tournament.
 5. **Human player**: `HumanPlayer` behind the same interface, decisions over WebSocket, a minimal play UI.

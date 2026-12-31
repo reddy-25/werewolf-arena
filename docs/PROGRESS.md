@@ -66,3 +66,28 @@ Decisions taken on the user's behalf
 - Human seats (milestone 5) need the API process, so queue mode rejects games with humans.
 
 Left: the replay site shows real tournaments once milestone 2's exports are committed under `bench/`.
+
+## Milestone 4: gateway, prompt variants as agents, cost caps (code done, 2026-12-31)
+
+Built
+- Gateway path: the app reads the gateway's own LiteLLM config (`infra/litellm.yaml`) for the accepted model names,
+  prices (`model_info.*_cost_per_token`) and per-model parallelism (`model_info.max_parallel_requests`). The
+  OpenAI-compatible client retries 429/408/409/5xx and transport errors with exponential backoff and jitter, honouring
+  `Retry-After`; other 4xx fail at once. Cost: the gateway's `x-litellm-response-cost` header, else the catalog price.
+- Fake provider `fake/<name>` (`WW_FAKE_PROVIDER=true`): legal actions from the request schema, token counts from the
+  prompt size, priced like a small cloud model ($1 / $5 per million tokens).
+- Prompt variants as agents: entrants `model#variant` with variants `baseline`, `strategist`, `evidence`;
+  `players.variant` column (migration 0004); the leaderboard, replays and API show the agent label.
+- Per-tournament cost caps (`--cost-cap`, `cost_cap_usd`): pre-game projection (spend + mean cost per game) and an
+  in-game guard after every decision; status `capped`; overshoot bounded by one model call.
+- Tests: gateway retry with Retry-After, request shape, catalog pricing, header cost, no retry on 400; router accepts
+  only catalog models; a capped tournament stops within one call of the cap and does not restart; variant prompts
+  reach only the seats that use them.
+
+Decisions taken on the user's behalf
+- Cloud models (claude-haiku, gpt-4o-mini): **not run (no key)**. They are configured in `infra/litellm.yaml` with
+  their list prices, and the same code path is exercised with the fake provider and a local model behind the gateway.
+- Variants are short system-prompt additions, not different pipelines, so a comparison isolates the prompt.
+
+Left: a local agents tournament (one model, three variants) and an end-to-end gateway game with a local model; these
+are heavy jobs and run after the milestone 2 tournament releases the shared lock.

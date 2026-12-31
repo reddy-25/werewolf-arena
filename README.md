@@ -66,6 +66,10 @@ werewolf site --bench bench --out _site                      # the static replay
 WW_RUN_MODE=queue werewolf worker --slots 2
 ```
 
+Agents and budgets: an entrant can be `model#variant`, a model with a named prompt strategy (`strategist`, `evidence`),
+so the leaderboard can compare prompts on one model. `--cost-cap 2.50` stops a tournament before its spend would
+cross $2.50. Gateway model names and prices come from the same `infra/litellm.yaml` the LiteLLM gateway loads.
+
 Rules are configurable per game and per tournament: `poll_mode` (`day_start` by default, `every_turn` for per-speech
 persuasion swings, or `off`) and `reveal_on_death` (`all` by default, classic rules, or `votes_only`).
 
