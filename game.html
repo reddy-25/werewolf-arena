@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Werewolf Arena: replay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1><a href="index.html">Werewolf Arena</a> · replay</h1>
+    <label class="toggle"><input type="checkbox" id="reveal"> Reveal roles and private events</label>
+    <span class="spoiler-note">Off: what the table saw. On: roles, wolf chat, night actions, private polls, notes.</span>
+  </header>
+  <main id="app"><p class="muted">Loading…</p></main>
+  <script src="app.js"></script>
+  <script>WW.replayPage(document.getElementById("app"), document.getElementById("reveal"));</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "tournaments": [
+  {
+   "name": "m4-mixed",
+   "entrants": [
+    "local-qwen3-4b",
+    "gpt-oss-20b",
+    "llama-3.3-70b",
+    "mistral-small-3.1"
+   ],
+   "games": 3,
+   "wolf_wins": 3,
+   "village_wins": 0,
+   "created_at": "2026-12-31T15:08:50.384234+00:00",
+   "replays": [
+    "game-000.json",
+    "game-001.json",
+    "game-002.json"
+   ]
+  },
+  {
+   "name": "m4-agents-gw",
+   "entrants": [
+    "local-qwen3-4b",
+    "local-qwen3-4b#strategist",
+    "local-qwen3-4b#evidence"
+   ],
+   "games": 12,
+   "wolf_wins": 7,
+   "village_wins": 5,
+   "created_at": "2026-12-31T15:08:48.454823+00:00",
+   "replays": [
+    "game-000.json",
+    "game-001.json",
+    "game-002.json",
+    "game-003.json",
+    "game-004.json",
+    "game-005.json",
+    "game-006.json",
+    "game-007.json",
+    "game-008.json",
+    "game-009.json",
+    "game-010.json",
+    "game-011.json"
+   ]
+  },
+  {
+   "name": "m2-local",
+   "entrants": [
+    "ollama/qwen3:4b",
+    "ollama/gemma3:4b",
+    "ollama/qwen3-vl:4b",
+    "random"
+   ],
+   "games": 20,
+   "wolf_wins": 14,
+   "village_wins": 6,
+   "created_at": "2026-12-31T00:37:15.603103+00:00",
+   "replays": [
+    "game-000.json",
+    "game-001.json",
+    "game-002.json",
+    "game-003.json",
+    "game-004.json",
+    "game-005.json",
+    "game-006.json",
+    "game-007.json",
+    "game-008.json",
+    "game-009.json",
+    "game-010.json",
+    "game-011.json",
+    "game-012.json",
+    "game-013.json",
+    "game-014.json",
+    "game-015.json",
+    "game-016.json",
+    "game-017.json",
+    "game-018.json",
+    "game-019.json"
+   ]
+  }
+ ]
+}

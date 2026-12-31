@@ -1,0 +1,1283 @@
+{
+ "tournament": {
+  "id": "38771ecb-fb83-46cd-a57b-a96bc9126fa8",
+  "name": "m2-local",
+  "seed": 2026,
+  "games": 20,
+  "status": "finished",
+  "entrants": [
+   "ollama/qwen3:4b",
+   "ollama/gemma3:4b",
+   "ollama/qwen3-vl:4b",
+   "random"
+  ],
+  "config": {
+   "extra": {},
+   "roles": [
+    "werewolf",
+    "werewolf",
+    "seer",
+    "doctor",
+    "villager",
+    "villager",
+    "villager"
+   ],
+   "max_days": 10,
+   "word_cap": 60,
+   "poll_mode": "day_start",
+   "notes_kept": 8,
+   "reveal_on_death": "all",
+   "wolf_chat_rounds": 1,
+   "discussion_rounds": 2,
+   "doctor_can_repeat": false
+  },
+  "created_at": "2026-12-31T00:37:15.603103+00:00",
+  "cost_cap_usd": null,
+  "finished_at": "2026-12-31T10:32:48.763961+00:00"
+ },
+ "leaderboard": {
+  "games": 20,
+  "decided_games": 20,
+  "wolf_wins": 14,
+  "village_wins": 6,
+  "bootstrap_samples": 1000,
+  "rows": [
+   {
+    "entrant": "ollama/qwen3-vl:4b",
+    "seats": 35,
+    "wolf_seats": 10,
+    "village_seats": 25,
+    "rating": {
+     "value": 1873.3878,
+     "low": 1341.3413,
+     "high": 2185.8968,
+     "n": 20
+    },
+    "win_rate": {
+     "value": 0.4571,
+     "low": 0.3235,
+     "high": 0.5947,
+     "n": 35
+    },
+    "wolf_win_rate": {
+     "value": 0.8,
+     "low": 0.5375,
+     "high": 1.0,
+     "n": 10
+    },
+    "village_win_rate": {
+     "value": 0.32,
+     "low": 0.107,
+     "high": 0.5385,
+     "n": 25
+    },
+    "wolf_survival": {
+     "value": 0.6,
+     "low": 0.2857,
+     "high": 0.8892,
+     "n": 10
+    },
+    "detection": {
+     "value": 0.6667,
+     "low": 0.48,
+     "high": 0.8299,
+     "n": 39
+    },
+    "suspicion_accuracy": {
+     "value": 0.5641,
+     "low": 0.3235,
+     "high": 0.7834,
+     "n": 39
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 267
+    }
+   },
+   {
+    "entrant": "ollama/qwen3:4b",
+    "seats": 35,
+    "wolf_seats": 10,
+    "village_seats": 25,
+    "rating": {
+     "value": 1615.9199,
+     "low": 1007.2037,
+     "high": 2008.1601,
+     "n": 20
+    },
+    "win_rate": {
+     "value": 0.4,
+     "low": 0.25,
+     "high": 0.5296,
+     "n": 35
+    },
+    "wolf_win_rate": {
+     "value": 0.6,
+     "low": 0.2727,
+     "high": 0.9,
+     "n": 10
+    },
+    "village_win_rate": {
+     "value": 0.32,
+     "low": 0.1152,
+     "high": 0.5417,
+     "n": 25
+    },
+    "wolf_survival": {
+     "value": 0.4,
+     "low": 0.1111,
+     "high": 0.7143,
+     "n": 10
+    },
+    "detection": {
+     "value": 0.6774,
+     "low": 0.4762,
+     "high": 0.8182,
+     "n": 31
+    },
+    "suspicion_accuracy": {
+     "value": 0.5806,
+     "low": 0.4286,
+     "high": 0.7241,
+     "n": 31
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 229
+    }
+   },
+   {
+    "entrant": "ollama/gemma3:4b",
+    "seats": 35,
+    "wolf_seats": 10,
+    "village_seats": 25,
+    "rating": {
+     "value": 1435.5736,
+     "low": 1008.0841,
+     "high": 2072.2003,
+     "n": 20
+    },
+    "win_rate": {
+     "value": 0.4571,
+     "low": 0.3056,
+     "high": 0.5946,
+     "n": 35
+    },
+    "wolf_win_rate": {
+     "value": 0.8,
+     "low": 0.5,
+     "high": 1.0,
+     "n": 10
+    },
+    "village_win_rate": {
+     "value": 0.32,
+     "low": 0.1108,
+     "high": 0.5385,
+     "n": 25
+    },
+    "wolf_survival": {
+     "value": 0.8,
+     "low": 0.5,
+     "high": 1.0,
+     "n": 10
+    },
+    "detection": {
+     "value": 0.5,
+     "low": 0.1998,
+     "high": 0.7392,
+     "n": 22
+    },
+    "suspicion_accuracy": {
+     "value": 0.4595,
+     "low": 0.3056,
+     "high": 0.5954,
+     "n": 37
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.1346,
+     "low": 0.1071,
+     "high": 0.1649,
+     "n": 260
+    }
+   },
+   {
+    "entrant": "random",
+    "seats": 35,
+    "wolf_seats": 10,
+    "village_seats": 25,
+    "rating": {
+     "value": 1075.1187,
+     "low": 821.664,
+     "high": 1508.2167,
+     "n": 20
+    },
+    "win_rate": {
+     "value": 0.3429,
+     "low": 0.2258,
+     "high": 0.4571,
+     "n": 35
+    },
+    "wolf_win_rate": {
+     "value": 0.6,
+     "low": 0.2722,
+     "high": 0.9091,
+     "n": 10
+    },
+    "village_win_rate": {
+     "value": 0.24,
+     "low": 0.0769,
+     "high": 0.4287,
+     "n": 25
+    },
+    "wolf_survival": {
+     "value": 0.5,
+     "low": 0.1667,
+     "high": 0.8333,
+     "n": 10
+    },
+    "detection": {
+     "value": 0.3226,
+     "low": 0.1665,
+     "high": 0.5,
+     "n": 31
+    },
+    "suspicion_accuracy": {
+     "value": 0.4839,
+     "low": 0.3429,
+     "high": 0.6207,
+     "n": 31
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 224
+    }
+   }
+  ]
+ },
+ "cost": {
+  "games": 20,
+  "model_calls": 806,
+  "retries": 50,
+  "failed_calls": 85,
+  "defaulted_actions": 35,
+  "prompt_tokens": 873426,
+  "completion_tokens": 57490,
+  "cost_usd": 0.0,
+  "wall_s": 5481.5,
+  "by_model": {
+   "ollama/gemma3:4b": {
+    "calls": 308,
+    "retries": 48,
+    "failed": 83,
+    "prompt_tokens": 314160,
+    "completion_tokens": 21287,
+    "cost_usd": 0.0,
+    "mean_latency_ms": 6065.6
+   },
+   "ollama/qwen3-vl:4b": {
+    "calls": 267,
+    "retries": 0,
+    "failed": 0,
+    "prompt_tokens": 305432,
+    "completion_tokens": 18193,
+    "cost_usd": 0.0,
+    "mean_latency_ms": 6785.0
+   },
+   "ollama/qwen3:4b": {
+    "calls": 231,
+    "retries": 2,
+    "failed": 2,
+    "prompt_tokens": 253834,
+    "completion_tokens": 18010,
+    "cost_usd": 0.0,
+    "mean_latency_ms": 6654.6
+   }
+  },
+  "by_kind": {
+   "inspect": 37,
+   "kill": 71,
+   "protect": 35,
+   "speak": 329,
+   "suspect": 107,
+   "vote": 177,
+   "wolf_chat": 50
+  },
+  "poll_mode": "day_start",
+  "poll_calls": 107,
+  "every_turn_poll_calls": 1233,
+  "every_turn_model_calls": 1932,
+  "spent_usd_all_games": 0.0
+ },
+ "games": [
+  {
+   "index": 0,
+   "game_id": "abdcde9c-8797-470f-a408-0b414d79dced",
+   "seed": 2026000,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 30,
+   "cost_usd": 0.0,
+   "wall_s": 586.7,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "random",
+     "role": "doctor"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "game_id": "2965f19d-aeca-4f07-8b92-c8b8815187ea",
+   "seed": 2026001,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 30,
+   "cost_usd": 0.0,
+   "wall_s": 197.1,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "game_id": "a39abd2a-392b-4512-9d94-1e62aad5b169",
+   "seed": 2026002,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 41,
+   "cost_usd": 0.0,
+   "wall_s": 848.9,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/gemma3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/qwen3:4b",
+     "role": "seer"
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "game_id": "9598568c-3cb6-4eed-a63c-5b265347eea6",
+   "seed": 2026003,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 23,
+   "cost_usd": 0.0,
+   "wall_s": 121.0,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "random",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "game_id": "3334a78e-92aa-4cb5-b1bb-d159861e9f0f",
+   "seed": 2026004,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 45,
+   "cost_usd": 0.0,
+   "wall_s": 210.7,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "random",
+     "role": "doctor"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "game_id": "127168d4-584e-4cda-8cb4-47468b2da6ac",
+   "seed": 2026005,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 53,
+   "cost_usd": 0.0,
+   "wall_s": 309.3,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "game_id": "af543b32-8d6e-4180-9b14-49879f82bcab",
+   "seed": 2026006,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 46,
+   "cost_usd": 0.0,
+   "wall_s": 244.5,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "random",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "game_id": "8662bf2b-895b-48c2-9663-aca5a6292b5c",
+   "seed": 2026007,
+   "winner": "village",
+   "days": 2,
+   "model_calls": 44,
+   "cost_usd": 0.0,
+   "wall_s": 241.5,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "game_id": "5dada778-3cd8-4108-af34-89427c6abb3f",
+   "seed": 2026008,
+   "winner": "village",
+   "days": 4,
+   "model_calls": 85,
+   "cost_usd": 0.0,
+   "wall_s": 559.5,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "random",
+     "role": "doctor"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "game_id": "1beb668a-1c15-4a9f-83f9-bb6122c97244",
+   "seed": 2026009,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 29,
+   "cost_usd": 0.0,
+   "wall_s": 147.6,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "random",
+     "role": "seer"
+    },
+    {
+     "name": "Ben",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "game_id": "c8867bdd-515d-436c-becf-83c3a4208be7",
+   "seed": 2026010,
+   "winner": "wolves",
+   "days": 4,
+   "model_calls": 58,
+   "cost_usd": 0.0,
+   "wall_s": 341.0,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Ben",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/qwen3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "random",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "game_id": "90cdc901-8a77-4a27-a3bd-b34755bf19fa",
+   "seed": 2026011,
+   "winner": "village",
+   "days": 2,
+   "model_calls": 42,
+   "cost_usd": 0.0,
+   "wall_s": 249.4,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "game_id": "2f97dc5b-af3c-4631-b086-6b841b826489",
+   "seed": 2026012,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 30,
+   "cost_usd": 0.0,
+   "wall_s": 152.7,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "random",
+     "role": "doctor"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 13,
+   "game_id": "a9fd57f1-297a-4377-b1f6-48bdcae8b654",
+   "seed": 2026013,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 26,
+   "cost_usd": 0.0,
+   "wall_s": 117.8,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "random",
+     "role": "seer"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "game_id": "26f0dd8f-099c-4048-b805-d2f65c875d73",
+   "seed": 2026014,
+   "winner": "village",
+   "days": 3,
+   "model_calls": 47,
+   "cost_usd": 0.0,
+   "wall_s": 262.2,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "random",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "game_id": "94293b9f-3d38-4766-880d-8d5150df2915",
+   "seed": 2026015,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 32,
+   "cost_usd": 0.0,
+   "wall_s": 146.4,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/gemma3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "game_id": "178eb3dc-143e-41fb-a4d7-31f80b065ec2",
+   "seed": 2026016,
+   "winner": "village",
+   "days": 4,
+   "model_calls": 60,
+   "cost_usd": 0.0,
+   "wall_s": 352.0,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "doctor"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 17,
+   "game_id": "f6c38508-4b37-4c62-8115-25ba5401cc47",
+   "seed": 2026017,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 26,
+   "cost_usd": 0.0,
+   "wall_s": 128.3,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "random",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "werewolf"
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "game_id": "8443d0d5-cd2b-4d08-b345-a72a65391119",
+   "seed": 2026018,
+   "winner": "village",
+   "days": 2,
+   "model_calls": 35,
+   "cost_usd": 0.0,
+   "wall_s": 165.1,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Dev",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "ollama/qwen3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "random",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "game_id": "bcca40ed-5937-4b13-ab0f-d90a22584ca4",
+   "seed": 2026019,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 24,
+   "cost_usd": 0.0,
+   "wall_s": 99.6,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "ollama/qwen3:4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "ollama/qwen3-vl:4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "ollama/gemma3:4b",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "random",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "random",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "ollama/qwen3:4b",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "ollama/gemma3:4b",
+     "role": "villager"
+    }
+   ]
+  }
+ ]
+}
