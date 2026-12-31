@@ -50,6 +50,8 @@ def build_view(player: str, events: list[Event], day: int, phase: Phase, notes_k
                 wolves = tuple(e.payload["wolves"])
             case EventType.NIGHT_DEATH:
                 dead.add(e.payload["player"])
+                if "role" in e.payload:
+                    revealed[e.payload["player"]] = Role(e.payload["role"])
             case EventType.ELIMINATED:
                 dead.add(e.payload["player"])
                 revealed[e.payload["player"]] = Role(e.payload["role"])

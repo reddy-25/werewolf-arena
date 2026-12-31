@@ -50,3 +50,16 @@ def test_bad_requests_are_rejected(client):
     unknown = client.post("/games", json={"players": [{"kind": "llm", "model": "ollama/qwen3:4b"}] * 7})
     assert unknown.status_code == 422 and "no provider" in unknown.json()["detail"]
     assert client.get("/games/00000000-0000-0000-0000-000000000000").status_code == 404
+
+
+def test_tournament_runs_in_the_background_and_reports(client):
+    resp = client.post("/tournaments", json={"name": "api", "entrants": ["random"], "games": 2, "seed": 3})
+    assert resp.status_code == 202
+    tid = resp.json()["id"]
+    deadline = time.monotonic() + 10
+    while client.get(f"/tournaments/{tid}").json()["status"] != "finished":
+        assert time.monotonic() < deadline
+        time.sleep(0.02)
+    report = client.get(f"/tournaments/{tid}/report").json()
+    assert report["leaderboard"]["games"] == 2 and report["leaderboard"]["rows"][0]["entrant"] == "random"
+    assert client.post("/tournaments", json={"name": "api", "entrants": ["random"], "games": 2}).status_code == 422

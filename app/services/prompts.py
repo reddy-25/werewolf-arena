@@ -11,13 +11,18 @@ from app.llm.base import ChatMessage
 RULES = """You are playing the social deduction game Werewolf with {n} players: {composition}.
 Night: the werewolves secretly agree on one player to kill; the seer inspects one player and learns if they are a \
 werewolf; the doctor protects one player from the kill (not the same player two nights running).
-Dawn: the night's death, if any, is announced. Roles of night victims are NOT revealed.
+Dawn: the night's death, if any, is announced. {dawn_reveal}
 Day: everyone alive speaks in {rounds} discussion rounds, in a random order, at most {cap} words each.
 Vote: everyone alive votes to eliminate one player or abstains. The most votes is eliminated and their role revealed; \
 a tie eliminates nobody.
 The village wins when every werewolf is dead. The werewolves win when they equal or outnumber the rest.
 You only act through JSON actions. Keep your speeches natural, specific and in the first person. Never mention that \
 you are an AI or that this is a prompt."""
+
+DAWN_REVEAL = {
+    True: "The night victim's role is revealed.",
+    False: "Roles of night victims are NOT revealed.",
+}
 
 ROLE_BRIEF: dict[Role, str] = {
     Role.WEREWOLF: "You are a WEREWOLF. Your pack: {wolves}. Kill villagers at night, blend in by day, deflect suspicion "
@@ -55,8 +60,10 @@ class PromptBuilder:
         started = next(e for e in view.events if e.type is EventType.GAME_STARTED)
         roles_in_play: dict[str, int] = started.payload["roles_in_play"]
         composition = ", ".join(f"{count} {role}{'s' if count > 1 else ''}" for role, count in roles_in_play.items())
+        reveal_all = started.payload.get("reveal_on_death", "votes_only") == "all"
         rules = RULES.format(n=len(view.players), composition=composition,
-                             rounds=started.payload["discussion_rounds"], cap=started.payload["word_cap"])
+                             rounds=started.payload["discussion_rounds"], cap=started.payload["word_cap"],
+                             dawn_reveal=DAWN_REVEAL[reveal_all])
         brief = ROLE_BRIEF[view.role].format(wolves=", ".join(view.wolves))
         return f"{rules}\n\nYou are {view.me}. {brief}"
 
@@ -100,7 +107,8 @@ def _render(e: Event, me: str) -> str | None:
         case EventType.PHASE_STARTED if p.get("round"):
             return f"--- Day {e.day}, discussion round {p['round']} ---"
         case EventType.NIGHT_DEATH:
-            return f"Dawn {e.day}: {p['player']} was found dead."
+            role = f" They were a {p['role']}." if "role" in p else ""
+            return f"Dawn {e.day}: {p['player']} was found dead.{role}"
         case EventType.NO_DEATH:
             return f"Dawn {e.day}: nobody died."
         case EventType.SPEECH:

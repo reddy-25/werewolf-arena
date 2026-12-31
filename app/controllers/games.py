@@ -43,7 +43,7 @@ async def _load(games: GameService, game_id: uuid.UUID) -> GameRecord:
 @router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=GameOut)
 async def start_game(body: CreateGameIn, games: Games) -> GameOut:
     config = GameConfig(discussion_rounds=body.discussion_rounds, word_cap=body.word_cap, max_days=body.max_days,
-                        persuasion_polls=body.persuasion_polls)
+                        poll_mode=body.poll_mode, reveal_on_death=body.reveal_on_death)
     spec = GameSpec([PlayerSpec(p.kind, p.model) for p in body.players], body.seed, config)
     try:
         game = await games.create(spec)

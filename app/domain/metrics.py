@@ -19,6 +19,11 @@ class PlayerMetrics:
     speeches: int = 0
     swings: int = 0
     aligned_swings: int = 0
+    polls: int = 0  # suspicion polls this player was asked
+    every_turn_polls: int = 0  # polls it would have been asked with a poll after every speech
+    polls_answered: int = 0
+    polls_on_wolves: int = 0
+    decisions: int = 0
     defaulted_actions: int = 0
 
     @property
@@ -26,11 +31,21 @@ class PlayerMetrics:
         return self.votes_on_wolves / self.votes_cast if self.team is Team.VILLAGE and self.votes_cast else None
 
 
+_DECISION_EVENTS = {"speech", "wolf_chat", "wolf_kill_proposed", "seer_result", "doctor_protected", "vote_cast"}
+
+
 @dataclass(slots=True)
 class GameMetrics:
     winner: Team | None
     days: int
     players: dict[str, PlayerMetrics] = field(default_factory=dict)
+    poll_calls: int = 0
+    every_turn_poll_calls: int = 0  # what polling after every speech would have cost in this same game
+
+    @property
+    def persuasion_measured(self) -> bool:
+        """Per-speech swings exist only when every speech was followed by a poll (poll_mode=every_turn)."""
+        return self.poll_calls > 0 and self.poll_calls == self.every_turn_poll_calls
 
 
 def compute_metrics(events: Iterable[Mapping[str, Any]]) -> GameMetrics:
@@ -53,16 +68,35 @@ def compute_metrics(events: Iterable[Mapping[str, Any]]) -> GameMetrics:
 
     speaker_by_seq: dict[int, str] = {}
     previous: dict[str, str | None] | None = None
+    polled_today: list[str] = []
     for e in log:
         payload = e["payload"]
+        if e["type"] in _DECISION_EVENTS and e["actor"] in metrics.players:
+            metrics.players[e["actor"]].decisions += 1
         match e["type"]:
             case "speech":
                 speaker_by_seq[e["seq"]] = e["actor"]
                 metrics.players[e["actor"]].speeches += 1
+                metrics.every_turn_poll_calls += len(polled_today)
+                for poller in polled_today:
+                    metrics.players[poller].every_turn_polls += 1
             case "phase_started" if payload.get("phase") == "night":
                 previous = None
+                polled_today = []
             case "suspicion_poll":
                 answers: dict[str, str | None] = payload["answers"]
+                metrics.poll_calls += len(answers)
+                if payload["after_speech"] is None:
+                    polled_today = list(answers)
+                    metrics.every_turn_poll_calls += len(polled_today)
+                for poller, target in answers.items():
+                    pm = metrics.players[poller]
+                    pm.decisions += 1
+                    pm.polls += 1
+                    pm.every_turn_polls += payload["after_speech"] is None
+                    if target is not None:
+                        pm.polls_answered += 1
+                        pm.polls_on_wolves += roles[target] is Role.WEREWOLF
                 speaker = speaker_by_seq.get(payload["after_speech"]) if payload["after_speech"] is not None else None
                 if speaker is not None and previous is not None:
                     _credit_swings(metrics.players[speaker], previous, answers, roles)

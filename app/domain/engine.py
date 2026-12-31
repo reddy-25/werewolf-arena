@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.domain.actions import Action, DecisionKind, DecisionRequest, Inspect, Kill, Protect, Speak, Suspect, Vote
-from app.domain.config import GameConfig
+from app.domain.config import GameConfig, PollMode, RevealOnDeath
 from app.domain.errors import ConfigError, GameOverError, InvalidActionError
 from app.domain.events import Event, EventType, Phase, Visibility
 from app.domain.roles import Role, Team, team_of
@@ -29,15 +29,21 @@ class GameResult:
 
 
 class GameEngine:
-    def __init__(self, names: Sequence[str], config: GameConfig, seed: int) -> None:
+    def __init__(self, names: Sequence[str], config: GameConfig, seed: int,
+                 roles: Sequence[Role] | None = None) -> None:
+        """`roles` fixes the role of each seat (tournaments balance roles across models); by default the seeded RNG
+        shuffles config.roles over the seats."""
         if len(set(names)) != len(names):
             raise ConfigError("player names must be unique")
         config.validate(len(names))
         self.config = config
         self.seed = seed
         self._rng = random.Random(seed)
-        roles = list(config.roles)
-        self._rng.shuffle(roles)
+        if roles is None:
+            roles = list(config.roles)
+            self._rng.shuffle(roles)
+        elif sorted(roles) != sorted(config.roles):
+            raise ConfigError("the seat roles must be a permutation of the configured roles")
         self.names: tuple[str, ...] = tuple(names)
         self.roles: dict[str, Role] = dict(zip(names, roles, strict=True))
         self.alive: list[str] = list(names)
@@ -133,6 +139,7 @@ class GameEngine:
             "roles_in_play": dict(Counter(r.value for r in self.config.roles)),
             "discussion_rounds": self.config.discussion_rounds,
             "word_cap": self.config.word_cap,
+            "reveal_on_death": self.config.reveal_on_death.value,
         })
         for name in self.names:
             self._emit(EventType.ROLE_ASSIGNED, Visibility.only(name), name, {"role": self.roles[name].value})
@@ -196,11 +203,14 @@ class GameEngine:
             self._emit(EventType.NO_DEATH, Visibility.public(), None, {})
         else:
             self.alive.remove(victim)
-            self._emit(EventType.NIGHT_DEATH, Visibility.public(), None, {"player": victim})
+            death: dict[str, Any] = {"player": victim}
+            if self.config.reveal_on_death is RevealOnDeath.ALL:
+                death["role"] = self.roles[victim].value
+            self._emit(EventType.NIGHT_DEATH, Visibility.public(), None, death)
 
     def _discussion(self) -> Script:
         self._set_phase(Phase.DAY)
-        if self.config.persuasion_polls:
+        if self.config.poll_mode is not PollMode.OFF:
             yield from self._poll(after_speech=None)
         for rnd in range(1, self.config.discussion_rounds + 1):
             order = list(self.alive)
@@ -213,7 +223,7 @@ class GameEngine:
                 text, truncated = _cap_words(action.text, self.config.word_cap)
                 speech = self._emit(EventType.SPEECH, Visibility.public(), speaker,
                                     {"text": text, "round": rnd, "truncated": truncated})
-                if self.config.persuasion_polls:
+                if self.config.poll_mode is PollMode.EVERY_TURN:
                     yield from self._poll(after_speech=speech.seq)
 
     def _poll(self, after_speech: int | None) -> Script:

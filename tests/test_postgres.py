@@ -18,6 +18,7 @@ from app.services.game_runner import GameRunner
 from app.services.games import GameService, GameSpec
 from app.services.players import PlayerFactory, PlayerSpec
 from app.services.prompts import PromptBuilder
+from app.services.tournaments import TournamentService, TournamentSpec
 from app.services.worker import GameWorker
 
 from .conftest import fixed_clock
@@ -59,3 +60,18 @@ async def test_a_full_game_round_trips_through_postgres(db):
     assert await repos.games.fail_running("restart") == 0
     async with db.connect() as conn:
         assert (await conn.execute(text("select count(*) from events"))).scalar() == len(events)
+
+
+async def test_a_tournament_resumes_and_reports_from_postgres(db):
+    repos = postgres_repositories(db)
+    router = ModelRouter(NoOpTracer(), ollama=FakeLLM(), gateway=None)
+    games = GameService(repos, GameRunner(repos, NoOpTracer(), fixed_clock), PlayerFactory(router, PromptBuilder(), 0.7),
+                        GameWorker(1), fixed_clock)
+    service = TournamentService(repos, games, fixed_clock)
+    t = await service.create(TournamentSpec("pg", ["ollama/fake", "random"], 2, 4, GameConfig(discussion_rounds=1)))
+    assert (await service.run(t.id, max_games=1)).remaining == 1
+    done = await service.run(t.id)
+    assert done.remaining == 0 and (await repos.tournaments.get_by_name("pg")).status.value == "finished"
+    report = (await service.report(t.id, bootstrap_samples=20)).to_dict()
+    assert report["cost"]["model_calls"] == sum(g["model_calls"] for g in report["games"]) > 0
+    assert report["cost"]["by_model"]["ollama/fake"]["prompt_tokens"] == 100 * report["cost"]["model_calls"]

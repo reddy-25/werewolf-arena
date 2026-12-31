@@ -3,7 +3,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from app.repositories.records import CallTotals, GameRecord, GameStatus, PlayerRecord
+from app.repositories.records import (
+    CallTotals,
+    GameRecord,
+    GameStatus,
+    PlayerRecord,
+    TournamentRecord,
+    UsageRow,
+)
 from app.services.player import ModelCall
 
 
@@ -18,6 +25,7 @@ class GameRepository(Protocol):
     async def players(self, game_id: uuid.UUID) -> list[PlayerRecord]: ...
     async def list_page(self, limit: int, offset: int, status: GameStatus | None = None) -> list[GameRecord]: ...
     async def fail_running(self, reason: str) -> int: ...
+    async def for_tournament(self, tournament_id: uuid.UUID) -> list[GameRecord]: ...
 
 
 class EventRepository(Protocol):
@@ -29,6 +37,15 @@ class ModelCallRepository(Protocol):
     async def add(self, game_id: uuid.UUID, player: str, event_seq: int, call: ModelCall) -> None: ...
     async def for_game(self, game_id: uuid.UUID) -> list[dict[str, Any]]: ...
     async def totals(self, game_id: uuid.UUID) -> CallTotals: ...
+    async def usage(self, game_ids: Sequence[uuid.UUID]) -> list[UsageRow]: ...
+
+
+class TournamentRepository(Protocol):
+    async def create(self, tournament: TournamentRecord) -> None: ...
+    async def get(self, tournament_id: uuid.UUID) -> TournamentRecord | None: ...
+    async def get_by_name(self, name: str) -> TournamentRecord | None: ...
+    async def save(self, tournament: TournamentRecord) -> None: ...
+    async def list_all(self) -> list[TournamentRecord]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,3 +53,4 @@ class Repositories:
     games: GameRepository
     events: EventRepository
     calls: ModelCallRepository
+    tournaments: TournamentRepository

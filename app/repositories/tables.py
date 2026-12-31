@@ -17,6 +17,19 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 metadata = MetaData()
 
+tournaments = Table(
+    "tournaments",
+    metadata,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("name", String(64), nullable=False, unique=True),
+    Column("seed", BigInteger, nullable=False),
+    Column("games", Integer, nullable=False),
+    Column("status", String(16), nullable=False),
+    Column("spec", JSONB, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("finished_at", DateTime(timezone=True)),
+)
+
 games = Table(
     "games",
     metadata,
@@ -36,7 +49,10 @@ games = Table(
     Column("completion_tokens", BigInteger, nullable=False, server_default="0"),
     Column("cost_usd", Float, nullable=False, server_default="0"),
     Column("wall_ms", Float, nullable=False, server_default="0"),
+    Column("tournament_id", UUID(as_uuid=True), ForeignKey("tournaments.id", ondelete="CASCADE")),
+    Column("tournament_index", Integer),
     Index("ix_games_status_created", "status", "created_at"),
+    Index("ix_games_tournament", "tournament_id", "tournament_index"),
 )
 
 players = Table(

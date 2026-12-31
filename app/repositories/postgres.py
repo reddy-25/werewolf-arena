@@ -3,12 +3,20 @@ from collections.abc import Sequence
 from dataclasses import asdict, fields
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.repositories import tables as t
 from app.repositories.base import NotFoundError, Repositories
-from app.repositories.records import CallTotals, GameRecord, GameStatus, PlayerRecord
+from app.repositories.records import (
+    CallTotals,
+    GameRecord,
+    GameStatus,
+    PlayerRecord,
+    TournamentRecord,
+    TournamentStatus,
+    UsageRow,
+)
 from app.services.player import ModelCall
 
 _GAME_FIELDS = [f.name for f in fields(GameRecord)]
@@ -70,6 +78,13 @@ class PostgresGameRepository:
             result = await conn.execute(query)
         return int(result.rowcount)
 
+    async def for_tournament(self, tournament_id: uuid.UUID) -> list[GameRecord]:
+        query = (select(t.games).where(t.games.c.tournament_id == tournament_id)
+                 .order_by(t.games.c.tournament_index, t.games.c.created_at))
+        async with self._engine.connect() as conn:
+            rows = (await conn.execute(query)).all()
+        return [_game_from_row(r) for r in rows]
+
 
 class PostgresEventRepository:
     def __init__(self, engine: AsyncEngine) -> None:
@@ -125,5 +140,65 @@ class PostgresModelCallRepository:
         )
 
 
+    async def usage(self, game_ids: Sequence[uuid.UUID]) -> list[UsageRow]:
+        if not game_ids:
+            return []
+        c = t.model_calls.c
+        query = (select(c.model, c.kind, func.count(), func.sum(case((c.attempt > 1, 1), else_=0)), func.count(c.error),
+                        func.sum(c.prompt_tokens), func.sum(c.completion_tokens), func.sum(c.cost_usd),
+                        func.sum(c.latency_ms))
+                 .where(c.game_id.in_(list(game_ids))).group_by(c.model, c.kind).order_by(c.model, c.kind))
+        async with self._engine.connect() as conn:
+            rows = (await conn.execute(query)).all()
+        return [UsageRow(r[0], r[1], int(r[2]), int(r[3] or 0), int(r[4]), int(r[5] or 0), int(r[6] or 0),
+                         float(r[7] or 0), float(r[8] or 0)) for r in rows]
+
+
+_TOURNAMENT_FIELDS = ("id", "name", "seed", "games", "spec", "created_at", "status", "finished_at")
+
+
+def _tournament_from_row(row: Any) -> TournamentRecord:
+    data = {name: getattr(row, name) for name in _TOURNAMENT_FIELDS}
+    data["status"] = TournamentStatus(data["status"])
+    return TournamentRecord(**data)
+
+
+class PostgresTournamentRepository:
+    def __init__(self, engine: AsyncEngine) -> None:
+        self._engine = engine
+
+    async def create(self, tournament: TournamentRecord) -> None:
+        values = asdict(tournament)
+        values["status"] = tournament.status.value
+        async with self._engine.begin() as conn:
+            await conn.execute(t.tournaments.insert().values(**values))
+
+    async def get(self, tournament_id: uuid.UUID) -> TournamentRecord | None:
+        return await self._one(t.tournaments.c.id == tournament_id)
+
+    async def get_by_name(self, name: str) -> TournamentRecord | None:
+        return await self._one(t.tournaments.c.name == name)
+
+    async def save(self, tournament: TournamentRecord) -> None:
+        values = asdict(tournament)
+        values["status"] = tournament.status.value
+        values.pop("id")
+        async with self._engine.begin() as conn:
+            result = await conn.execute(update(t.tournaments).where(t.tournaments.c.id == tournament.id).values(**values))
+        if result.rowcount == 0:
+            raise NotFoundError(str(tournament.id))
+
+    async def list_all(self) -> list[TournamentRecord]:
+        async with self._engine.connect() as conn:
+            rows = (await conn.execute(select(t.tournaments).order_by(t.tournaments.c.created_at.desc()))).all()
+        return [_tournament_from_row(r) for r in rows]
+
+    async def _one(self, where: Any) -> TournamentRecord | None:
+        async with self._engine.connect() as conn:
+            row = (await conn.execute(select(t.tournaments).where(where))).first()
+        return _tournament_from_row(row) if row else None
+
+
 def postgres_repositories(engine: AsyncEngine) -> Repositories:
-    return Repositories(PostgresGameRepository(engine), PostgresEventRepository(engine), PostgresModelCallRepository(engine))
+    return Repositories(PostgresGameRepository(engine), PostgresEventRepository(engine),
+                        PostgresModelCallRepository(engine), PostgresTournamentRepository(engine))

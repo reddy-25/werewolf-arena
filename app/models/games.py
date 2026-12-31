@@ -4,6 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.config import PollMode, RevealOnDeath
 from app.domain.roles import STANDARD_SEVEN
 
 
@@ -26,7 +27,8 @@ class CreateGameIn(BaseModel):
     discussion_rounds: int = Field(default=2, ge=1, le=4)
     word_cap: int = Field(default=60, ge=10, le=200)
     max_days: int = Field(default=10, ge=1, le=20)
-    persuasion_polls: bool = True
+    poll_mode: PollMode = PollMode.DAY_START
+    reveal_on_death: RevealOnDeath = RevealOnDeath.ALL
 
 
 class PlayerOut(BaseModel):

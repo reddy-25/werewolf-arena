@@ -50,8 +50,11 @@ class OllamaClient:
         if resp.status_code != 200:
             raise LLMError(f"ollama returned {resp.status_code}: {resp.text[:300]}")
         data = resp.json()
+        message = data.get("message", {})
+        # Some models (qwen3-vl with think=false) put the whole reply in "thinking" and leave "content" empty.
+        text = message.get("content") or message.get("thinking") or ""
         return Completion(
-            text=data.get("message", {}).get("content", ""),
+            text=text,
             model=model,
             provider=self.provider,
             prompt_tokens=int(data.get("prompt_eval_count", 0)),

@@ -5,7 +5,14 @@ from dataclasses import replace
 from typing import Any
 
 from app.repositories.base import NotFoundError, Repositories
-from app.repositories.records import CallTotals, GameRecord, GameStatus, PlayerRecord
+from app.repositories.records import (
+    CallTotals,
+    GameRecord,
+    GameStatus,
+    PlayerRecord,
+    TournamentRecord,
+    UsageRow,
+)
 from app.services.player import ModelCall
 
 
@@ -41,6 +48,10 @@ class InMemoryGameRepository:
             g.status, g.error = GameStatus.FAILED, reason
         return len(stuck)
 
+    async def for_tournament(self, tournament_id: uuid.UUID) -> list[GameRecord]:
+        games = [g for g in self._games.values() if g.tournament_id == tournament_id]
+        return [replace(g) for g in sorted(games, key=lambda g: (g.tournament_index or 0, g.created_at))]
+
 
 class InMemoryEventRepository:
     def __init__(self) -> None:
@@ -66,6 +77,46 @@ class InMemoryModelCallRepository:
     async def totals(self, game_id: uuid.UUID) -> CallTotals:
         return totals_of(self._calls.get(game_id, []))
 
+    async def usage(self, game_ids: Sequence[uuid.UUID]) -> list[UsageRow]:
+        rows: dict[tuple[str, str], list[float]] = {}
+        for gid in game_ids:
+            for c in self._calls.get(gid, []):
+                r = rows.setdefault((c["model"], c["kind"]), [0, 0, 0, 0, 0, 0.0, 0.0])
+                r[0] += 1
+                r[1] += c["attempt"] > 1
+                r[2] += c["error"] is not None
+                r[3] += c["prompt_tokens"]
+                r[4] += c["completion_tokens"]
+                r[5] += c["cost_usd"]
+                r[6] += c["latency_ms"]
+        return [UsageRow(m, k, int(r[0]), int(r[1]), int(r[2]), int(r[3]), int(r[4]), r[5], r[6])
+                for (m, k), r in sorted(rows.items())]
+
+
+class InMemoryTournamentRepository:
+    def __init__(self) -> None:
+        self._items: dict[uuid.UUID, TournamentRecord] = {}
+
+    async def create(self, tournament: TournamentRecord) -> None:
+        if any(t.name == tournament.name for t in self._items.values()):
+            raise ValueError(f"tournament '{tournament.name}' exists")
+        self._items[tournament.id] = replace(tournament)
+
+    async def get(self, tournament_id: uuid.UUID) -> TournamentRecord | None:
+        t = self._items.get(tournament_id)
+        return replace(t) if t else None
+
+    async def get_by_name(self, name: str) -> TournamentRecord | None:
+        return next((replace(t) for t in self._items.values() if t.name == name), None)
+
+    async def save(self, tournament: TournamentRecord) -> None:
+        if tournament.id not in self._items:
+            raise NotFoundError(str(tournament.id))
+        self._items[tournament.id] = replace(tournament)
+
+    async def list_all(self) -> list[TournamentRecord]:
+        return [replace(t) for t in sorted(self._items.values(), key=lambda t: t.created_at, reverse=True)]
+
 
 def totals_of(calls: Sequence[dict[str, Any]]) -> CallTotals:
     by_model: dict[str, dict[str, float]] = {}
@@ -86,4 +137,5 @@ def totals_of(calls: Sequence[dict[str, Any]]) -> CallTotals:
 
 
 def in_memory_repositories() -> Repositories:
-    return Repositories(InMemoryGameRepository(), InMemoryEventRepository(), InMemoryModelCallRepository())
+    return Repositories(InMemoryGameRepository(), InMemoryEventRepository(), InMemoryModelCallRepository(),
+                        InMemoryTournamentRepository())

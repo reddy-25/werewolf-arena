@@ -3,6 +3,7 @@ import random
 import pytest
 
 from app.domain.actions import DecisionKind, Kill, Protect, Speak, Vote
+from app.domain.config import PollMode, RevealOnDeath
 from app.domain.errors import ConfigError, GameOverError, InvalidActionError
 from app.domain.events import EventType
 from app.domain.roles import Role, Team
@@ -71,8 +72,9 @@ def test_doctor_protecting_the_wolves_target_saves_them():
     assert victim in engine.alive and len(engine.alive) == 7
 
 
-def test_unprotected_target_dies_and_role_stays_hidden():
-    engine = new_engine(seed=2)
+@pytest.mark.parametrize("reveal", list(RevealOnDeath))
+def test_unprotected_target_dies_and_role_is_revealed_only_under_reveal_all(reveal):
+    engine = new_engine(seed=2, reveal_on_death=reveal)
     victim, doctor = by_role(engine, Role.VILLAGER)[0], by_role(engine, Role.DOCTOR)[0]
     while engine.pending is not None and engine.phase.value != "day":
         req = engine.pending
@@ -83,8 +85,22 @@ def test_unprotected_target_dies_and_role_stays_hidden():
         else:
             engine.submit(_first_legal(req))
     death = next(e for e in engine.events if e.type is EventType.NIGHT_DEATH)
-    assert death.payload == {"player": victim}
     assert victim not in engine.alive
+    seen_by_doctor = engine.view(doctor).revealed_roles
+    if reveal is RevealOnDeath.ALL:
+        assert death.payload == {"player": victim, "role": "villager"} and seen_by_doctor == {victim: Role.VILLAGER}
+    else:
+        assert death.payload == {"player": victim} and seen_by_doctor == {}
+
+
+@pytest.mark.parametrize(("mode", "per_day"), [(PollMode.OFF, 0), (PollMode.DAY_START, 1), (PollMode.EVERY_TURN, None)])
+def test_poll_mode_sets_how_often_the_village_is_polled(mode, per_day):
+    engine = drive(new_engine(seed=4, poll_mode=mode))
+    for day in range(1, engine.day + 1):
+        polls = [e for e in engine.events if e.type is EventType.SUSPICION_POLL and e.day == day]
+        speeches = sum(e.type is EventType.SPEECH and e.day == day for e in engine.events)
+        if speeches:
+            assert len(polls) == (speeches + 1 if per_day is None else per_day)
 
 
 def test_doctor_cannot_protect_the_same_player_two_nights_running():

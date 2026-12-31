@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.controllers import games, health
+from app.controllers import games, health, tournaments
 from app.core.config import Settings
 from app.core.container import Container, build_container
 from app.core.logs import configure_logging
@@ -29,5 +29,6 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app = FastAPI(title="Werewolf Arena", version="0.1.0", lifespan=lifespan)
     app.include_router(health.router)
     app.include_router(games.router)
+    app.include_router(tournaments.router)
     return app
 

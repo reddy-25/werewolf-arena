@@ -22,6 +22,7 @@ from app.services.game_runner import GameRunner
 from app.services.games import GameService
 from app.services.players import PlayerFactory
 from app.services.prompts import PromptBuilder
+from app.services.tournaments import TournamentService
 from app.services.worker import GameWorker
 
 
@@ -39,6 +40,7 @@ class Container:
     router: ModelRouter
     worker: GameWorker
     games: GameService
+    tournaments: TournamentService
 
     async def aclose(self) -> None:
         await self.worker.shutdown()
@@ -62,4 +64,5 @@ def build_container(settings: Settings, *, in_memory: bool = False, clock: Calla
     worker = GameWorker(settings.max_concurrent_games)
     runner = GameRunner(repos, tracer, clock, settings.max_action_retries)
     games = GameService(repos, runner, factory, worker, clock)
-    return Container(settings, http, provider, db, repos, router, worker, games)
+    tournaments = TournamentService(repos, games, clock)
+    return Container(settings, http, provider, db, repos, router, worker, games, tournaments)

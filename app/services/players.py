@@ -17,6 +17,15 @@ class PlayerSpec:
     model: str | None = None
 
 
+def parse_entrant(entrant: str) -> PlayerSpec:
+    """A tournament entrant is "random" or a model id."""
+    return PlayerSpec("random") if entrant == "random" else PlayerSpec("llm", entrant)
+
+
+def entrant_label(kind: str, model: str | None) -> str:
+    return model or kind
+
+
 class PlayerFactory:
     def __init__(self, router: ModelRouter, prompts: PromptBuilder, temperature: float) -> None:
         self._router = router

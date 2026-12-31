@@ -30,6 +30,8 @@ class GameRecord:
     completion_tokens: int = 0
     cost_usd: float = 0.0
     wall_ms: float = 0.0
+    tournament_id: uuid.UUID | None = None
+    tournament_index: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,3 +52,39 @@ class CallTotals:
     cost_usd: float = 0.0
     failed: int = 0
     by_model: dict[str, dict[str, float]] = field(default_factory=dict)
+
+
+class TournamentStatus(StrEnum):
+    CREATED = "created"
+    RUNNING = "running"
+    FINISHED = "finished"
+
+
+@dataclass(slots=True)
+class TournamentRecord:
+    """A seeded series of games. `spec` holds the entrants, the game count and the game config, so a run can be
+    resumed from the database alone."""
+
+    id: uuid.UUID
+    name: str
+    seed: int
+    games: int
+    spec: dict[str, Any]
+    created_at: datetime
+    status: TournamentStatus = TournamentStatus.CREATED
+    finished_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class UsageRow:
+    """Model calls aggregated by model and decision kind."""
+
+    model: str
+    kind: str
+    calls: int
+    retries: int
+    failed: int
+    prompt_tokens: int
+    completion_tokens: int
+    cost_usd: float
+    latency_ms_total: float
