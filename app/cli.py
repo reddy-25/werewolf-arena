@@ -4,6 +4,8 @@
     werewolf run --games 100 --players random --memory
     werewolf tournament --name m2-local --entrants ollama/qwen3:4b,ollama/gemma3:4b,random --games 18 --max-games 4
     werewolf report --name m2-local --out bench/m2-local
+    WW_RUN_MODE=queue werewolf worker --slots 2
+    werewolf site --bench bench --out _site
 
 `run` cycles --players over the 7 seats and rotates the seats by one per game. `tournament` creates a tournament on
 the first call and resumes it on later calls with the same name (finished games are skipped), so a long tournament can
@@ -13,6 +15,9 @@ run in chunks. `report` writes the leaderboard and cost report (JSON + Markdown)
 import argparse
 import asyncio
 import json
+import os
+import signal
+import socket
 import sys
 import uuid
 from pathlib import Path
@@ -29,6 +34,7 @@ from app.services.games import GameSpec
 from app.services.players import PlayerSpec, parse_entrant
 from app.services.report_markdown import render_markdown
 from app.services.tournaments import TournamentSpec
+from app.site.build import build_site
 
 
 def roster(entries: list[str], rotation: int) -> list[PlayerSpec]:
@@ -129,6 +135,26 @@ async def cmd_report(container: Container, args: argparse.Namespace) -> int:
     return 0
 
 
+async def cmd_worker(container: Container, args: argparse.Namespace) -> int:
+    owner = args.owner or f"{socket.gethostname()}-{os.getpid()}"
+    worker = container.queue_worker(owner)
+    if args.drain:
+        print(json.dumps({"worker": owner, "played": await worker.drain()}))
+        return 0
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+    await worker.run_forever(args.slots, stop)
+    return 0
+
+
+def cmd_site(args: argparse.Namespace) -> int:
+    index = build_site(Path(args.bench), Path(args.out))
+    print(json.dumps({"out": args.out, "tournaments": [t["name"] for t in index["tournaments"]]}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="werewolf")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -166,7 +192,19 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("--bootstrap", type=int, default=1000)
     common(rep)
 
+    w = sub.add_parser("worker", help="claim queued games from Postgres and play them (queue mode)")
+    w.add_argument("--slots", type=int, default=1, help="games played at once by this process")
+    w.add_argument("--owner", help="lease owner id (default host-pid)")
+    w.add_argument("--drain", action="store_true", help="play until the queue is empty, then exit")
+    common(w)
+
+    site = sub.add_parser("site", help="build the static replay site from bench/ exports (no database needed)")
+    site.add_argument("--bench", default="bench")
+    site.add_argument("--out", default="_site")
+
     args = parser.parse_args(argv)
+    if args.command == "site":
+        return cmd_site(args)
     return asyncio.run(_main(args))
 
 
@@ -174,7 +212,7 @@ async def _main(args: argparse.Namespace) -> int:
     settings = Settings()
     configure_logging(args.log_level or settings.log_level, as_json=False)
     container = build_container(settings, in_memory=args.memory)
-    commands = {"run": cmd_run, "tournament": cmd_tournament, "report": cmd_report}
+    commands = {"run": cmd_run, "tournament": cmd_tournament, "report": cmd_report, "worker": cmd_worker}
     try:
         return await commands[args.command](container, args)
     finally:
