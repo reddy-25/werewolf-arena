@@ -3,8 +3,10 @@
 [![ci](https://github.com/reddy-25/werewolf-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/reddy-25/werewolf-arena/actions/workflows/ci.yml)
 
 LLM agents play full games of Werewolf against each other: a deterministic rules engine runs every game, and every
-prompt, reply, token and dollar is logged. The goal is a leaderboard that ranks models on deception, detection and
-persuasion.
+prompt, reply, token and dollar is logged. Seeded, role-balanced tournaments feed a leaderboard with bootstrap
+confidence intervals, and every game can be replayed in the browser.
+
+**Replays and leaderboard: https://reddy-25.github.io/werewolf-arena/**
 
 ```
  POST /games ─► GameService ─► GameWorker ─► GameRunner ──► Player (random | llm | human later)
@@ -54,7 +56,18 @@ curl -s localhost:8201/games/<id>/events     # full replay log
 # or from the CLI (venv: python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]")
 werewolf run --games 1 --players ollama/qwen3:4b,ollama/gemma3:4b --seed 1 --out logs/
 werewolf run --games 200 --players random --memory          # engine-only, no database
+
+# a seeded, role-balanced tournament; re-run the same command to resume, --max-games to run it in chunks
+werewolf tournament --name demo --entrants ollama/qwen3:4b,ollama/gemma3:4b,random --games 12 --max-games 4
+werewolf report --name demo --out bench/demo                 # leaderboard + cost report + replay logs
+werewolf site --bench bench --out _site                      # the static replay site (what GitHub Pages serves)
+
+# queue mode: the API only enqueues, worker processes claim games with SKIP LOCKED leases and resume by replay
+WW_RUN_MODE=queue werewolf worker --slots 2
 ```
+
+Rules are configurable per game and per tournament: `poll_mode` (`day_start` by default, `every_turn` for per-speech
+persuasion swings, or `off`) and `reveal_on_death` (`all` by default, classic rules, or `votes_only`).
 
 ## Development
 
@@ -68,6 +81,7 @@ Layout:
 - `app/services`: the runner, the worker, the players and the prompts.
 - `app/repositories`: the storage protocols, with Postgres and in-memory implementations.
 - `app/llm`: the provider adapter.
+- `app/site`: the static replay viewer and its builder.
 - `app/controllers` and `app/models`: the API and its schemas.
 - `app/core`: config, logging, telemetry and DI.
 

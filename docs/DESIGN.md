@@ -29,7 +29,8 @@ Non-goals (for now): real-time spectating, user accounts, variable role sets bey
                          events, calls     information hiding
 
  CLI (werewolf run) ── same GameService/GameRunner, inline instead of the worker
- Replay builder* ── reads event logs ─► static site on GitHub Pages
+ werewolf worker (queue mode) ── claims queued games from Postgres (SKIP LOCKED leases), resumes by replay
+ werewolf report / site ── tournament exports ─► static replay viewer + leaderboard on GitHub Pages
 ```
 `*` = later milestone.
 
@@ -67,19 +68,23 @@ Components
 | Provider timeout / HTTP error | `LLMError` caught by `LLMPlayer`, treated like an invalid reply (retry, then default). The game never crashes on a flaky model. |
 | Safe default | speak → "I pass."; vote/suspect → abstain; kill/inspect/protect → seeded random legal target. Logged as an `action_defaulted` event (hidden from players). |
 | Bug or crash in a player/runner | Game marked `failed` with the error; events so far are kept for debugging. |
-| Process restart mid-game | On startup, `running` games are marked `failed` ("interrupted"). Because the engine is deterministic, a game can be resumed by replaying its stored actions into a fresh engine (milestone 3). |
+| Process restart mid-game | The engine keeps an action log (`game_actions`, written before the events of each step). On startup, games the API was running go back to `queued` and are resumed: a fresh engine with the same seed and seat roles replays the action log, its events are checked against the stored prefix, and play continues. Engine state is exact; player-side randomness restarts (a random bot's RNG, an LLM's per-call seed). |
+| Worker process dies (queue mode) | Its lease (`games.lease_until`) stops being extended; after it expires another worker claims the game and resumes it by replay. A worker that finds its lease gone (`heartbeat` matches 0 rows) stops without touching the game. |
 | Postgres unavailable | `/health` returns 503; game creation fails fast with 500. |
 
 ### Scaling to many concurrent games
 - Games share nothing but the database, so concurrency is a matter of worker capacity. The engine is CPU-trivial;
   the bottleneck is model throughput.
-- Today: in-process `GameWorker` with a semaphore (`WW_MAX_CONCURRENT_GAMES`). Calls within a game are sequential by
-  design (the order is part of the rules).
-- Next: separate worker processes that claim games with `SELECT … FROM games WHERE status='queued' FOR UPDATE SKIP
-  LOCKED`, heartbeat a `lease_until` column, and resume expired leases by replay. The API stays stateless.
+- `WW_RUN_MODE=inline` (default): in-process `GameWorker` with a semaphore (`WW_MAX_CONCURRENT_GAMES`). Calls within a
+  game are sequential by design (the order is part of the rules).
+- `WW_RUN_MODE=queue`: the API only persists games as `queued`; `werewolf worker --slots N` processes claim them with one
+  `UPDATE games SET status='running', lease_owner=…, lease_until=now+lease WHERE id = (SELECT id FROM games WHERE
+  status='queued' OR (status='running' AND lease_until < now) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED)
+  RETURNING *`. Workers extend the lease every lease/3 while they play. The API stays stateless and capacity scales by
+  adding worker processes.
 - Throughput levers: per-provider concurrency limits and rate-limit backoff in the router; Ollama
-  `OLLAMA_NUM_PARALLEL`; the gateway for cloud models; disabling persuasion polls for bulk runs (they are ~60% of
-  calls).
+  `OLLAMA_NUM_PARALLEL`; the gateway for cloud models; `poll_mode=day_start` (the default) instead of `every_turn`, since
+  per-speech polls were 64% of the calls in the first smoke game.
 - Storage: events are append-only, keyed `(game_id, seq)`; `model_calls` is the largest table (full prompts). Partition
   by month or move prompt bodies to object storage once it grows past a few GB.
 
@@ -88,7 +93,8 @@ Components
 ### 3.1 Domain model
 - `Role`: werewolf, seer, doctor, villager. `Team`: wolves (werewolves) and village (everyone else).
 - `GameConfig`: roles (default 2 wolves, seer, doctor, 3 villagers), discussion rounds (2), word cap (60), wolf chat
-  rounds (1), max days (10), persuasion polls (on), notes kept in a prompt (8), doctor repeat (off).
+  rounds (1), max days (10), `poll_mode` (`day_start`; `every_turn` or `off`), `reveal_on_death` (`all`;
+  `votes_only`), notes kept in a prompt (8), doctor repeat (off).
 - `Event(seq, day, phase, type, visibility, actor, payload)`: the append-only log. `Visibility` is `public`,
   `players{…}` or `nobody` (measurement/audit events: polls, defaults).
 - `PlayerView`: a pure function of the events a player can see: own role, alive/dead, revealed roles, wolf pack (wolves
@@ -100,13 +106,15 @@ Components
 SETUP ─► NIGHT ─► DAWN ─► [win?] ─► DAY (polls, round 1..R) ─► VOTE ─► [win?] ─► [day = max?] ─► NIGHT …
                                                                                     └─► GAME_OVER (no winner)
 ```
-- **Setup**: roles shuffled with the seeded RNG. Each player gets a private `role_assigned`; wolves get `wolf_pack`.
+- **Setup**: roles shuffled with the seeded RNG, or fixed per seat by the caller (tournaments balance roles). Each player
+  gets a private `role_assigned`; wolves get `wolf_pack`.
 - **Night**: if two or more wolves are alive, each speaks once in private wolf chat (seat order). Each wolf proposes a
   kill (any living non-wolf). The plurality target is chosen; a tie is broken by the seeded RNG. The seer inspects one
   living player not inspected before and privately learns wolf / not wolf. The doctor protects any living player
   (self included), but not the same player two nights running.
-- **Dawn**: the victim dies unless protected (`night_death` or `no_death`). A night victim's role is not revealed.
-- **Day**: an opening poll, then R rounds; each round every living player speaks once in a fresh seeded random order.
+- **Dawn**: the victim dies unless protected (`night_death` or `no_death`). With `reveal_on_death=all` (the default,
+  classic rules) the victim's role is announced; with `votes_only` it stays hidden and only vote eliminations reveal.
+- **Day**: an opening poll (unless `poll_mode=off`), then R rounds; each round every living player speaks once in a fresh seeded random order.
   Speeches over the word cap are truncated (flagged `truncated`), not rejected, so verbose models don't burn retries.
 - **Vote**: each living player votes for another living player or abstains. Votes are cast in seat order but each
   `vote_cast` is private until `vote_result`, so the vote is effectively simultaneous. **Tie rule**: plurality of
@@ -151,19 +159,27 @@ example). On a retry it appends its previous reply and the rejection message. Se
 and seat, so local models are reproducible as far as the provider allows.
 
 ### 3.5 Persuasion polls
-Before the first speech of a day and after every speech, each living village player answers a private
-`suspect` poll (short prompt, ≤40 output tokens). The poll after speech *k* is the poll before speech *k+1*, so a
-day with S speeches costs S+1 polls rather than 2S. Wolves are not polled: they know the answer.
+Each living village player answers a private `suspect` poll (short prompt, ≤40 output tokens). Wolves are not polled:
+they know the answer.
+- `every_turn`: before the first speech of a day and after every speech. The poll after speech *k* is the poll before
+  speech *k+1*, so a day with S speeches costs S+1 polls rather than 2S. Needed for per-speech persuasion swings.
+- `day_start` (default): once at the start of each day. Measures suspicion accuracy (does the village suspect real
+  wolves?) at a fraction of the calls; the cost report shows what `every_turn` would have cost for the same games.
+- `off`: no polls.
 
 ### 3.6 Repositories and schema
-Protocols: `GameRepository` (create, get, save, players, list_page, fail_running), `EventRepository` (append,
-for_game), `ModelCallRepository` (add, for_game, totals). Postgres via SQLAlchemy Core (asyncpg) and Alembic
+Protocols: `GameRepository` (create, get, save, players, list_page, for_tournament, requeue_running, claim, heartbeat),
+`EventRepository` (append, for_game), `ActionRepository` (append, for_game), `ModelCallRepository` (add, for_game,
+totals, usage), `TournamentRepository` (create, get, get_by_name, save, list_all). Postgres via SQLAlchemy Core (asyncpg) and Alembic
 migrations; an in-memory implementation for tests and `--memory` CLI runs.
 
 ```
 games(id uuid pk, seed bigint, status, config jsonb, winner, end_reason, days, error,
-      created_at, started_at, finished_at, model_calls, prompt_tokens, completion_tokens, cost_usd, wall_ms)
-      index (status, created_at)
+      created_at, started_at, finished_at, model_calls, prompt_tokens, completion_tokens, cost_usd, wall_ms,
+      tournament_id fk, tournament_index, lease_owner, lease_until)
+      index (status, created_at), (tournament_id, tournament_index), (status, lease_until, created_at)
+tournaments(id uuid pk, name unique, seed, games, status, spec jsonb, created_at, finished_at)
+game_actions(game_id fk, idx, player, action jsonb, defaulted)        pk (game_id, idx); the replay log
 players(game_id fk, seat, name, role, kind, model)                 pk (game_id, seat)
 events(game_id fk, seq, day, phase, type, actor, visibility jsonb, payload jsonb, created_at)   pk (game_id, seq)
 model_calls(id identity pk, game_id fk, player, event_seq, kind, model, provider, attempt,
@@ -171,7 +187,18 @@ model_calls(id identity pk, game_id fk, player, event_seq, kind, model, provider
             index (game_id, id)
 ```
 `event_seq` ties each model call to the point in the log where it was made. Cost per tournament is a sum over its
-games (a `tournaments` table and `games.tournament_id` arrive with milestone 2).
+games' model calls.
+
+### 3.6a Tournaments
+- Entrants are model ids or `random`. Game seed = tournament seed x 1000 + index.
+- Balanced schedule (`app/domain/schedule.py`): the configured roles form slots; in game g, slot r is played by entrant
+  (r + g) mod M, and the slots are then shuffled over the seats. Over any M consecutive games every entrant plays every
+  slot once, so role counts are equal when the game count is a multiple of M, and the two wolves are always different
+  entrants.
+- Resumable: `run` plays the indices that have no finished game, in order; failed or interrupted indices are replayed
+  from the same seed. `--max-games` runs a chunk and stops.
+- Report: the leaderboard (§3.9) and a cost report (calls, retries, defaults, tokens, $, wall time, by model and by
+  decision kind, and the every_turn counterfactual for day_start tournaments).
 
 ### 3.7 API
 | Method | Path | Purpose |
@@ -180,10 +207,11 @@ games (a `tournaments` table and `games.tournament_id` arrive with milestone 2).
 | GET | `/games` | List games, newest first (`limit`, `offset`, `status`). |
 | GET | `/games/{id}` | Status, result, totals, roster. Roles are hidden until the game finishes. |
 | GET | `/games/{id}/events` | Full replay log (`public_only=true` for the spoiler-free view). |
+| POST | `/tournaments` | Create a tournament (name, entrants, games, seed, rules) and play it in the background. |
+| GET | `/tournaments`, `/tournaments/{id}` | Progress: finished, remaining, failed attempts. |
+| POST | `/tournaments/{id}/resume` | Continue an unfinished tournament. |
+| GET | `/tournaments/{id}/report` | Leaderboard with 95% bootstrap CIs and the cost report. |
 | GET | `/health` | Liveness plus a database check; 503 when the database is down. |
-
-Later: `POST /tournaments`, `GET /tournaments/{id}` (progress, cost), `GET /leaderboard`,
-`POST /games/{id}/actions` for human players.
 
 ### 3.8 Observability
 - Structured JSON logs (`game_id`, `player`, `kind`, `attempt`, `error` as fields).
@@ -191,24 +219,36 @@ Later: `POST /tournaments`, `GET /tournaments/{id}` (progress, cost), `GET /lead
   OTLP/HTTP when `WW_OTEL_ENDPOINT` is set.
 - Per game: calls, failed calls, defaulted actions, tokens, cost, wall time. The CLI prints a totals line per run.
 
-### 3.9 Metrics (per game now, aggregated in the leaderboard later)
+### 3.9 Metrics and leaderboard
 - **Deception** (wolf side): wolf survival rate to game end; wolf win rate.
 - **Detection** (village side): share of a village player's non-abstain votes that land on a wolf.
 - **Persuasion**: for speaker S and speech k, a *swing* is a polled village player (≠ S) whose top suspect differs
   between the poll before and after the speech. An *aligned swing* moves suspicion S's way: onto a wolf for a village
   speaker, onto a villager for a wolf speaker. Reported per speech, normalised per speech.
-- **Robustness**: invalid-action rate and defaulted actions per 100 decisions.
-- **Leaderboard ratings**: per model and side (wolf, village), a Bradley-Terry / Elo-style rating from wins, with 95%
-  bootstrap confidence intervals over games; every number states the models, game count and CI.
+- **Suspicion accuracy** (village side): share of a village player's poll answers that name a wolf (any poll mode).
+- **Robustness**: defaulted actions per decision.
+- **Rating**: one Bradley-Terry model over team results, P(wolves win) = sigmoid(h + mean wolf rating − mean village
+  rating), fitted by gradient ascent with a small L2 prior and shown on an Elo-like scale (1500 + r·400/ln 10). Games
+  with no winner are left out. Per-side performance is reported as win rate as wolf / as village.
+- **Intervals**: every leaderboard number has a 95% bootstrap CI; the unit of resampling is the whole game (players in
+  a game are not independent). Every published number states the models, the game count and the CI.
+
+### 3.10 Replay viewer
+`werewolf report` writes `bench/<tournament>/report.json`, `leaderboard.md` and one replay log per game (events and
+roster, no prompts). `werewolf site` copies a static viewer (`app/site/static`: plain HTML, CSS and JS, no build step)
+plus those files into `_site/`; `.github/workflows/pages.yml` does the same on every push that touches `bench/` and
+publishes it to GitHub Pages. The leaderboard page shows each tournament's table with CIs, the cost line and the
+games; the replay page shows the seats, a timeline, the transcript and votes, and a reveal toggle for roles, wolf
+chat, night actions, private polls, notes and defaults. With `every_turn` polls each speech shows its swings.
 
 ## 4. Milestones
 1. **Engine and first slice (done)**: full rules, scripted/random players, tests (phase order, information hiding,
    doctor save, win conditions, ties, invalid actions, determinism); LLM player with structured output, retry, notes
    and polls; Postgres repositories, Alembic, API, CLI; one local smoke game; Docker, CI.
-2. **Tournaments and leaderboard**: `tournaments` table; seeded, resumable runs (skip finished games); seat/role
+2. **Tournaments and leaderboard (code done; first tournament running)**: `tournaments` table; seeded, resumable runs (skip finished games); seat/role
    balancing across models (each model plays each role equally often); aggregate metrics with bootstrap CIs; per
    tournament cost report; first published local-model tournament.
-3. **Replay viewer**: static site generated from game logs (GitHub Pages): transcript, votes, timeline, reveal toggle,
+3. **Replay viewer (done)**: static site generated from game logs (GitHub Pages): transcript, votes, timeline, reveal toggle,
    per-speech poll swings; leaderboard page. Game resumption by replay; worker processes with `SKIP LOCKED` leases.
 4. **Cloud models and prompts**: Haiku and gpt-4o-mini through the gateway, prompt variants as "agents", cost caps per
    tournament.

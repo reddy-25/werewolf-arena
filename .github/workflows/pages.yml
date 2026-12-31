@@ -1,6 +1,7 @@
 name: pages
 
-# Builds the static replay site from the tournament exports committed under bench/ and publishes it to GitHub Pages.
+# Builds the static replay site from the tournament exports committed under bench/ and publishes it on the gh-pages
+# branch, which GitHub Pages serves at https://reddy-25.github.io/werewolf-arena/.
 on:
   push:
     branches: [main]
@@ -8,16 +9,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +24,13 @@ jobs:
         with: {python-version: "3.12", cache: pip}
       - run: pip install -e .
       - run: werewolf site --bench bench --out _site
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: _site}
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: {name: github-pages, url: "${{ steps.deployment.outputs.page_url }}"}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Push to gh-pages
+        working-directory: _site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Publish site from ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

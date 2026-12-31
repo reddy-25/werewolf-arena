@@ -33,3 +33,36 @@ Decisions taken on the user's behalf
 - Runs in chunks of a few games under the shared heavy-job lock.
 
 Status: the tournament is running; numbers will be added here when it finishes.
+
+## Milestone 3: replay viewer, resumption, queue workers (done, 2026-12-31)
+
+Built
+- Static replay site (`app/site`): plain HTML/CSS/JS, no build step. `werewolf report` exports each tournament to
+  `bench/<name>/` (report.json, leaderboard.md, one replay log per game without prompts); `werewolf site` copies the
+  viewer and the exports into `_site/`.
+  - Leaderboard page: the table with 95% CIs (and CI bars), the cost line, the list of games.
+  - Replay page: seats with models, a timeline, transcript and votes; a reveal toggle shows roles, wolf chat, night
+    actions, private polls, notes and defaults; with `every_turn` polls each speech shows how many private suspicions it
+    moved and how many moved the speaker's way.
+- GitHub Pages: `.github/workflows/pages.yml` rebuilds the site on every push that touches `bench/` or the viewer and
+  publishes it on the `gh-pages` branch. Live at https://reddy-25.github.io/werewolf-arena/.
+- Game resumption by replay: the engine keeps an action log (`game_actions`, migration 0003, written before each step's
+  events). A fresh engine with the same seed and seat roles replays it, the replayed events are checked against the
+  stored ones, and the game continues. At API startup, games the process was running are resumed this way.
+- Queue mode (`WW_RUN_MODE=queue`): the API only enqueues; `werewolf worker --slots N` claims games with
+  `FOR UPDATE SKIP LOCKED`, holds a lease (`games.lease_owner`, `lease_until`) that it extends every lease/3, and takes
+  over games whose lease expired (resuming them by replay). A worker that lost its lease stops without touching the
+  game.
+- Tests: replay rebuilds an identical game (including seeded defaults); an interrupted game resumes and finishes with
+  its stored events as a prefix; on Postgres, 4 concurrent claims on 3 queued games get 3 distinct games, a wrong owner
+  cannot heartbeat, an expired lease is taken over, and a worker drains the queue.
+
+Decisions taken on the user's behalf
+- Pages is served from a `gh-pages` branch that the workflow force-pushes (the token cannot enable Pages through the
+  API; pushing a `gh-pages` branch enabled it). The user's `reddy-25.github.io` repo was not touched.
+- Resumed games are exact on the engine side; a random bot's RNG and an LLM's per-call seed restart, so a resumed game
+  is valid but not bit-identical to an uninterrupted run. Fixed seat roles are stored in the game config so a restore
+  rebuilds the same RNG state.
+- Human seats (milestone 5) need the API process, so queue mode rejects games with humans.
+
+Left: the replay site shows real tournaments once milestone 2's exports are committed under `bench/`.
