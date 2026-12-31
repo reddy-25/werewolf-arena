@@ -124,6 +124,26 @@ What 20 games can and cannot say:
   - Polling once per day (`day_start`) instead of after every speech saved 58% of the calls. The same games with
     `every_turn` polls would have needed 1,932 calls.
 
+### Prompt variants as agents: `m4-agents-gw` ([full report](bench/m4-agents-gw/leaderboard.md))
+
+12 games, one model (`local-qwen3-4b`, Ollama behind the shared gateway) with three system prompts: `baseline`,
+`strategist`, `evidence`. Wolves won 7, village 5.
+
+| Agent | Rating | Win rate | Village vote accuracy | Village suspicion accuracy |
+|---|---|---|---|---|
+| `local-qwen3-4b#evidence` | 1627 [1118, 2167] | 50% [35, 67] | 73% [53, 88] | 65% [48, 81] |
+| `local-qwen3-4b#strategist` | 1542 [1011, 2083] | 46% [31, 62] | 68% [45, 85] | 75% [53, 95] |
+| `local-qwen3-4b` | 1330 [835, 1841] | 43% [26, 57] | 86% [71, 100] | 57% [37, 75] |
+
+The intervals overlap: 12 games do not show that any prompt helps. 580 calls, $0, 226 s per game.
+
+### Mixed providers: `m4-mixed` ([full report](bench/m4-mixed/leaderboard.md), partial)
+
+`local-qwen3-4b` (Ollama), `gpt-oss-20b` (Groq), `llama-3.3-70b` and `mistral-small-3.1` (Cloudflare), all through the
+gateway. 3 of 8 games finished before Cloudflare's daily free allowance ran out; the wolves won all 3, so there is no
+ranking yet. The cost report shows which provider served each call: `gpt-oss-20b` went 40 times to Groq and 10 times to
+its Cloudflare fallback when Groq's per-minute token cap was hit.
+
 The first smoke game (milestone 1, seed 1, `every_turn` polls) is in [examples/smoke-game-seed1.json](examples/smoke-game-seed1.json).
 It took 81 calls, and 52 of them were polls.
 

@@ -1,0 +1,506 @@
+{
+ "tournament": {
+  "id": "cf8a588a-158e-44cb-92b6-c6f1cc1ef259",
+  "name": "m4-mixed",
+  "seed": 4141,
+  "games": 8,
+  "status": "running",
+  "entrants": [
+   "local-qwen3-4b",
+   "gpt-oss-20b",
+   "llama-3.3-70b",
+   "mistral-small-3.1"
+  ],
+  "config": {
+   "extra": {},
+   "roles": [
+    "werewolf",
+    "werewolf",
+    "seer",
+    "doctor",
+    "villager",
+    "villager",
+    "villager"
+   ],
+   "max_days": 10,
+   "word_cap": 60,
+   "poll_mode": "day_start",
+   "notes_kept": 8,
+   "reveal_on_death": "all",
+   "wolf_chat_rounds": 1,
+   "discussion_rounds": 2,
+   "doctor_can_repeat": false
+  },
+  "created_at": "2026-12-31T15:08:50.384234+00:00",
+  "cost_cap_usd": 0.25,
+  "finished_at": null
+ },
+ "leaderboard": {
+  "games": 3,
+  "decided_games": 3,
+  "wolf_wins": 3,
+  "village_wins": 0,
+  "bootstrap_samples": 1000,
+  "rows": [
+   {
+    "entrant": "gpt-oss-20b",
+    "seats": 5,
+    "wolf_seats": 2,
+    "village_seats": 3,
+    "rating": {
+     "value": 1500.9046,
+     "low": 1496.7796,
+     "high": 1504.8306,
+     "n": 3
+    },
+    "win_rate": {
+     "value": 0.4,
+     "low": 0.0,
+     "high": 0.5,
+     "n": 5
+    },
+    "wolf_win_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 2
+    },
+    "village_win_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "wolf_survival": {
+     "value": 0.5,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 2
+    },
+    "detection": {
+     "value": 0.25,
+     "low": 0.0,
+     "high": 0.5,
+     "n": 4
+    },
+    "suspicion_accuracy": {
+     "value": 0.6,
+     "low": 0.5,
+     "high": 1.0,
+     "n": 5
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 44
+    }
+   },
+   {
+    "entrant": "llama-3.3-70b",
+    "seats": 6,
+    "wolf_seats": 2,
+    "village_seats": 4,
+    "rating": {
+     "value": 1500.4507,
+     "low": 1493.5593,
+     "high": 1504.8306,
+     "n": 3
+    },
+    "win_rate": {
+     "value": 0.3333,
+     "low": 0.0,
+     "high": 0.5,
+     "n": 6
+    },
+    "wolf_win_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 2
+    },
+    "village_win_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 4
+    },
+    "wolf_survival": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 2
+    },
+    "detection": {
+     "value": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 2
+    },
+    "suspicion_accuracy": {
+     "value": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 2
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 41
+    }
+   },
+   {
+    "entrant": "mistral-small-3.1",
+    "seats": 5,
+    "wolf_seats": 1,
+    "village_seats": 4,
+    "rating": {
+     "value": 1499.3235,
+     "low": 1493.5593,
+     "high": 1504.8306,
+     "n": 3
+    },
+    "win_rate": {
+     "value": 0.2,
+     "low": 0.0,
+     "high": 0.5,
+     "n": 5
+    },
+    "wolf_win_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 1
+    },
+    "village_win_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 4
+    },
+    "wolf_survival": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "detection": {
+     "value": 0.75,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 4
+    },
+    "suspicion_accuracy": {
+     "value": 0.5,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 4
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 32
+    }
+   },
+   {
+    "entrant": "local-qwen3-4b",
+    "seats": 5,
+    "wolf_seats": 1,
+    "village_seats": 4,
+    "rating": {
+     "value": 1499.3213,
+     "low": 1493.5593,
+     "high": 1504.8306,
+     "n": 3
+    },
+    "win_rate": {
+     "value": 0.2,
+     "low": 0.0,
+     "high": 0.5,
+     "n": 5
+    },
+    "wolf_win_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 1
+    },
+    "village_win_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 4
+    },
+    "wolf_survival": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 1
+    },
+    "detection": {
+     "value": 0.4,
+     "low": 0.0,
+     "high": 0.6667,
+     "n": 5
+    },
+    "suspicion_accuracy": {
+     "value": 0.6,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 5
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 31
+    }
+   }
+  ]
+ },
+ "cost": {
+  "games": 3,
+  "model_calls": 154,
+  "retries": 6,
+  "failed_calls": 6,
+  "defaulted_actions": 0,
+  "prompt_tokens": 175695,
+  "completion_tokens": 9661,
+  "cost_usd": 0.04083,
+  "wall_s": 435.1,
+  "by_model": {
+   "gpt-oss-20b": {
+    "calls": 50,
+    "retries": 6,
+    "failed": 6,
+    "prompt_tokens": 64128,
+    "completion_tokens": 3832,
+    "cost_usd": 0.010204,
+    "served_by": {
+     "groq groq/openai/gpt-oss-20b": 40,
+     "cloudflare openai/@cf/openai/gpt-oss-20b": 10
+    },
+    "mean_latency_ms": 2227.8
+   },
+   "llama-3.3-70b": {
+    "calls": 41,
+    "retries": 0,
+    "failed": 0,
+    "prompt_tokens": 54203,
+    "completion_tokens": 1620,
+    "cost_usd": 0.019364,
+    "served_by": {
+     "cloudflare openai/@cf/meta/llama-3.3-70b-instruct-fp8-fast": 41
+    },
+    "mean_latency_ms": 1840.6
+   },
+   "local-qwen3-4b": {
+    "calls": 31,
+    "retries": 0,
+    "failed": 0,
+    "prompt_tokens": 28283,
+    "completion_tokens": 2275,
+    "cost_usd": 0.0,
+    "served_by": {
+     "ollama ollama_chat/qwen3:4b": 31
+    },
+    "mean_latency_ms": 6253.4
+   },
+   "mistral-small-3.1": {
+    "calls": 32,
+    "retries": 0,
+    "failed": 0,
+    "prompt_tokens": 29081,
+    "completion_tokens": 1934,
+    "cost_usd": 0.011261,
+    "served_by": {
+     "cloudflare openai/@cf/mistralai/mistral-small-3.1-24b-instruct": 32
+    },
+    "mean_latency_ms": 1544.8
+   }
+  },
+  "by_kind": {
+   "kill": 13,
+   "protect": 8,
+   "speak": 62,
+   "suspect": 24,
+   "vote": 33,
+   "wolf_chat": 10,
+   "inspect": 4
+  },
+  "poll_mode": "day_start",
+  "poll_calls": 21,
+  "every_turn_poll_calls": 253,
+  "every_turn_model_calls": 386,
+  "spent_usd_all_games": 0.044597
+ },
+ "games": [
+  {
+   "index": 0,
+   "game_id": "37f9a50a-02d9-47c8-8507-285e0b038a65",
+   "seed": 4141000,
+   "winner": "wolves",
+   "days": 2,
+   "model_calls": 33,
+   "cost_usd": 0.005053,
+   "wall_s": 81.1,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "local-qwen3-4b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "llama-3.3-70b",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "local-qwen3-4b",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "gpt-oss-20b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "mistral-small-3.1",
+     "role": "doctor"
+    },
+    {
+     "name": "Fay",
+     "entrant": "gpt-oss-20b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Gus",
+     "entrant": "llama-3.3-70b",
+     "role": "seer"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "game_id": "2f9c60ae-cb47-408d-9b96-e6fff868ce00",
+   "seed": 4141001,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 71,
+   "cost_usd": 0.024392,
+   "wall_s": 205.7,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "local-qwen3-4b",
+     "role": "doctor"
+    },
+    {
+     "name": "Ben",
+     "entrant": "gpt-oss-20b",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "mistral-small-3.1",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "llama-3.3-70b",
+     "role": "villager"
+    },
+    {
+     "name": "Eli",
+     "entrant": "llama-3.3-70b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "gpt-oss-20b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Gus",
+     "entrant": "mistral-small-3.1",
+     "role": "seer"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "game_id": "acbdaa10-2dfe-4cb0-b570-ee78491b5e1d",
+   "seed": 4141002,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 50,
+   "cost_usd": 0.011385,
+   "wall_s": 148.3,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "mistral-small-3.1",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "llama-3.3-70b",
+     "role": "werewolf"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "llama-3.3-70b",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "local-qwen3-4b",
+     "role": "seer"
+    },
+    {
+     "name": "Eli",
+     "entrant": "local-qwen3-4b",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "gpt-oss-20b",
+     "role": "doctor"
+    },
+    {
+     "name": "Gus",
+     "entrant": "mistral-small-3.1",
+     "role": "villager"
+    }
+   ]
+  }
+ ]
+}

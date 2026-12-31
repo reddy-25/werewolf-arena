@@ -9,10 +9,11 @@
 #   max_parallel                      calls to this model in flight at once, across concurrent games.
 #   params                            extra request fields sent with every call to this model.
 models:
-  # Local Ollama on the host, behind the gateway: free, slow, one call at a time.
-  local-qwen3-4b: {max_parallel: 1, params: {reasoning_effort: none}}
-  local-gemma3-4b: {max_parallel: 1}
-  local-qwen3-vl-4b: {max_parallel: 1, params: {reasoning_effort: none}}
+  # Local Ollama on the host, behind the gateway: free, slow, one call at a time. num_ctx: Ollama's default window
+  # (4096) is too small for late-game prompts; LiteLLM passes it through as an Ollama option.
+  local-qwen3-4b: {max_parallel: 1, params: {reasoning_effort: none, num_ctx: 8192}}
+  local-gemma3-4b: {max_parallel: 1, params: {num_ctx: 8192}}
+  local-qwen3-vl-4b: {max_parallel: 1, params: {reasoning_effort: none, num_ctx: 8192}}
   # Groq (falls back to the -cf twin on Cloudflare when its daily cap is hit). ~100 requests/day, 8k tokens/min each.
   gpt-oss-120b: {input_per_mtok: 0.15, output_per_mtok: 0.60, max_parallel: 1, params: {reasoning_effort: low}}
   gpt-oss-20b: {input_per_mtok: 0.075, output_per_mtok: 0.30, max_parallel: 1, params: {reasoning_effort: low}}

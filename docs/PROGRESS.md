@@ -89,7 +89,7 @@ Decisions taken on the user's behalf
 
 Update: `bench/m2-local` is committed and the live site shows its leaderboard and 20 replays.
 
-## Milestone 4: gateway, prompt variants as agents, cost caps (code done, 2026-12-31)
+## Milestone 4: gateway, prompt variants as agents, cost caps (done, 2026-12-31)
 
 Built
 - Gateway path: the app reads the gateway's own LiteLLM config (`infra/litellm.yaml`) for the accepted model names,
@@ -120,10 +120,54 @@ Gateway check (16:20): our LiteLLM container (port 8240) starts with `infra/lite
 gpt-4o-mini and qwen3-4b. Current LiteLLM images refuse to start without a master key, so compose now passes
 `LITELLM_MASTER_KEY` from `.env` (the app sends the same value as `WW_LITELLM_API_KEY`). Cloud runs: not run (no key).
 
-Left (not run: the shared heavy lock was held by another project from 16:02 until wrap-up):
-- the agents tournament: `werewolf tournament --name m4-agents --entrants ollama/qwen3:4b,ollama/qwen3:4b#strategist,ollama/qwen3:4b#evidence --games 12 --seed 4040`,
-  then `werewolf report --name m4-agents --out bench/m4-agents`;
-- one game through the gateway: `WW_LITELLM_BASE_URL=http://localhost:8240 WW_LITELLM_API_KEY=... werewolf run --games 1 --players qwen3-4b`.
+Superseded (evening): the runs left open here (the agents tournament and one gateway game) were done through the shared gateway instead, below. A first
+`m4-agents` (entrants `ollama/qwen3:4b`, `#strategist`, `#evidence`, seed 4040) had in fact played 6 of 12 games on the
+old direct Ollama path at 16:12-16:34 IST before it stopped; it stays in the database unfinished and is not published.
+
+### Switch to the shared gateway (2026-12-31, evening)
+
+Built
+- One model path: every player call goes to `WW_LLM_BASE_URL` (default `http://localhost:8090/v1`, the shared LiteLLM
+  gateway; `http://host.docker.internal:8090/v1` from the app container) with `WW_LLM_API_KEY`. The client is generic
+  OpenAI-compatible (base URL includes `/v1`). The direct Ollama client and the `ollama/` prefix are gone; entrants are
+  gateway names (`local-qwen3-4b`, `gpt-oss-20b`, `llama-3.3-70b`, ...). The fake provider stays for tests.
+- `infra/models.yaml` (`WW_LLM_MODELS_FILE`) replaces `infra/litellm.yaml`: accepted names, list-price equivalents for
+  cost caps (used when the gateway sends no `x-litellm-response-cost`, i.e. for Cloudflare), `max_parallel`, and extra
+  request `params` (`reasoning_effort: low` for gpt-oss; `num_ctx: 8192` and `reasoning_effort: none` for local qwen3,
+  since Ollama's default window is 4096).
+- Provenance: `model_calls.upstream` (migration 0005) and `provider` come from LiteLLM's `x-litellm-model-name` /
+  `x-litellm-model-api-base` headers; the cost report lists per entrant which provider and upstream model served how
+  many calls.
+- The project's own `litellm` compose profile (port 8240) is retired; DESIGN.md §3.11 explains why.
+- Tests: gateway client (retry with Retry-After, URL and auth, catalog params and prices, provider from headers, no
+  retry on 400), router accepts only catalog names, `served_by` reaches the tournament report.
+
+Agents tournament `m4-agents-gw` (bench/m4-agents-gw): `local-qwen3-4b` baseline / `#strategist` / `#evidence`, 12/12
+games, seed 4040, cap $0.10, all 580 calls served by `ollama ollama_chat/qwen3:4b` through the gateway. Wolves 7-5.
+Ratings: evidence 1627 [1118, 2167], strategist 1542 [1011, 2083], baseline 1330 [835, 1841]: the intervals overlap, so
+12 games do not separate the prompts. Village vote accuracy: baseline 86% [71, 100], strategist 68%, evidence 73%;
+suspicion accuracy: strategist 75%, evidence 65%, baseline 57%. 5 failed calls, 2 defaulted actions, $0, 45 min
+(226 s per game).
+
+Mixed-provider tournament `m4-mixed` (bench/m4-mixed): `local-qwen3-4b` (ollama), `gpt-oss-20b` (groq),
+`llama-3.3-70b` and `mistral-small-3.1` (cloudflare), 8 games scheduled, seed 4141, cap $0.25, chunks of 2.
+- **3 of 8 games finished**, then Cloudflare's daily free allowance (10,000 neurons, shared by every project on the
+  account) ran out during game 4: llama and mistral calls returned 429 "used up your daily free allocation". The run was
+  stopped by hand and game 4 marked failed (it is replayed from its seed on resume). Resume after the daily reset (00:00
+  UTC) with `werewolf tournament --name m4-mixed --max-games 2`.
+- Wolves won all 3 games, so the ratings are flat (~1500); nothing about the models can be read from 3 games.
+- Provenance shows the gateway's fallback at work: `gpt-oss-20b` was served 40 times by `groq/openai/gpt-oss-20b` and
+  10 times by `openai/@cf/openai/gpt-oss-20b` (Groq's 8k tokens/min cap triggers the fallback quickly, since prompts
+  are ~1.3k tokens). 6 of those 10 Cloudflare replies were empty or raw `<|start|>assistant` text with no JSON, which
+  the retry absorbed (0 defaulted actions).
+- 154 calls, 176k prompt + 9.7k completion tokens, $0.04 at list-price equivalents ($0 billed), 145 s per game.
+
+Decisions taken on the user's behalf
+- Retired our own LiteLLM profile rather than keep it as an alternative: any OpenAI-compatible URL (including Ollama's
+  `/v1`) is the self-contained alternative, without a second gateway config to maintain.
+- The agents run was published under a new name (`m4-agents-gw`) so the 6 direct-Ollama games are not mixed with
+  gateway games in one leaderboard.
+- Gemini was not used: a test call with `reasoning_effort: low` hung for 2 minutes and `minimal` was refused.
 
 ## Milestone 5: human player (done, 2026-12-31)
 
