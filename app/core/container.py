@@ -14,9 +14,7 @@ from app.core.config import Settings
 from app.core.telemetry import build_tracer_provider, tracer_from
 from app.llm.catalog import ModelInfo, load_catalog
 from app.llm.fake import FakeClient
-from app.llm.ollama import OllamaClient
 from app.llm.openai_compat import OpenAICompatClient
-from app.llm.pricing import DEFAULT_PRICES
 from app.llm.router import ModelRouter
 from app.repositories.base import Repositories
 from app.repositories.memory import in_memory_repositories
@@ -67,16 +65,13 @@ def build_container(settings: Settings, *, in_memory: bool = False, clock: Calla
     tracer = tracer_from(provider)
     db = None if in_memory else create_async_engine(settings.database_url, pool_size=10, pool_pre_ping=True)
     repos = in_memory_repositories() if db is None else postgres_repositories(db)
-    ollama = OllamaClient(http, settings.ollama_base_url, settings.ollama_num_ctx) if settings.ollama_base_url else None
     catalog: dict[str, ModelInfo] = {}
-    if settings.litellm_base_url and settings.litellm_config and Path(settings.litellm_config).exists():
-        catalog = load_catalog(settings.litellm_config)
-    prices = {**DEFAULT_PRICES, **{name: info.price for name, info in catalog.items() if info.price}}
-    gateway = (OpenAICompatClient(http, settings.litellm_base_url, settings.litellm_api_key, prices,
-                                  max_retries=settings.gateway_max_retries)
-               if settings.litellm_base_url else None)
-    router = ModelRouter(tracer, ollama, gateway, fake=FakeClient() if settings.fake_provider else None,
-                         catalog=catalog)
+    if settings.llm_base_url and settings.llm_models_file and Path(settings.llm_models_file).exists():
+        catalog = load_catalog(settings.llm_models_file)
+    gateway = (OpenAICompatClient(http, settings.llm_base_url, settings.llm_api_key, catalog,
+                                  max_retries=settings.llm_max_retries)
+               if settings.llm_base_url else None)
+    router = ModelRouter(tracer, gateway, fake=FakeClient() if settings.fake_provider else None, catalog=catalog)
     factory = PlayerFactory(router, PromptBuilder(), settings.llm_temperature)
     worker = GameWorker(settings.max_concurrent_games)
     humans = HumanHub(settings.human_turn_timeout_s)

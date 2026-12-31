@@ -20,6 +20,7 @@ class ModelCall:
     latency_ms: float
     cost_usd: float
     error: str | None = None
+    upstream: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -34,6 +35,7 @@ class ModelCall:
             "latency_ms": round(self.latency_ms, 1),
             "cost_usd": self.cost_usd,
             "error": self.error,
+            "upstream": self.upstream,
         }
 
 

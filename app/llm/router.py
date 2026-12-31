@@ -7,23 +7,20 @@ from opentelemetry.trace import Tracer
 from app.llm.base import ChatMessage, Completion, LLMClient, LLMError
 from app.llm.catalog import ModelInfo
 
-OLLAMA_PREFIX = "ollama/"
 FAKE_PREFIX = "fake/"
 
 
 class ModelRouter:
     """One adapter for every model.
 
-    - `ollama/<name>` goes to the host's Ollama.
     - `fake/<name>` goes to the in-process fake provider (tests, dry runs), when enabled.
-    - Anything else goes to the LiteLLM gateway. If a gateway catalog is configured, only its model names are accepted,
-      and a model's `max_parallel` caps how many of its calls run at once.
+    - Anything else goes to the OpenAI-compatible gateway. If a catalog is configured, only its model names are
+      accepted, and a model's `max_parallel` caps how many of its calls run at once.
     """
 
-    def __init__(self, tracer: Tracer, ollama: LLMClient | None, gateway: LLMClient | None, *,
+    def __init__(self, tracer: Tracer, gateway: LLMClient | None, *,
                  fake: LLMClient | None = None, catalog: Mapping[str, ModelInfo] | None = None) -> None:
         self._tracer = tracer
-        self._ollama = ollama
         self._gateway = gateway
         self._fake = fake
         self._catalog = dict(catalog or {})
@@ -31,8 +28,6 @@ class ModelRouter:
                         for name, info in self._catalog.items() if info.max_parallel}
 
     def _route(self, model: str) -> tuple[LLMClient | None, str]:
-        if model.startswith(OLLAMA_PREFIX):
-            return self._ollama, model.removeprefix(OLLAMA_PREFIX)
         if model.startswith(FAKE_PREFIX):
             return self._fake, model
         if self._catalog and model not in self._catalog:
@@ -68,4 +63,6 @@ class ModelRouter:
             span.set_attribute("llm.completion_tokens", result.completion_tokens)
             span.set_attribute("llm.latency_ms", result.latency_ms)
             span.set_attribute("llm.cost_usd", result.cost_usd)
+            span.set_attribute("llm.provider", result.provider)
+            span.set_attribute("llm.upstream", result.upstream)
             return result

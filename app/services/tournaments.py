@@ -225,7 +225,7 @@ class TournamentService:
     async def _cost(self, games: Sequence[GameRecord], poll_calls: int, every_turn_polls: int, defaults: int,
                     poll_mode: PollMode) -> dict[str, Any]:
         usage = await self._repos.calls.usage([g.id for g in games])
-        by_model: dict[str, dict[str, float]] = {}
+        by_model: dict[str, dict[str, Any]] = {}
         by_kind: dict[str, int] = {}
         for u in usage:
             m = by_model.setdefault(u.model, {"calls": 0, "retries": 0, "failed": 0, "prompt_tokens": 0,
@@ -237,6 +237,9 @@ class TournamentService:
             m["completion_tokens"] += u.completion_tokens
             m["cost_usd"] += u.cost_usd
             m["latency_ms_total"] += u.latency_ms_total
+            served = m.setdefault("served_by", {})
+            key = f"{u.provider} {u.upstream}".strip() or "unknown"
+            served[key] = served.get(key, 0) + u.calls
             by_kind[u.kind] = by_kind.get(u.kind, 0) + u.calls
         for m in by_model.values():
             m["mean_latency_ms"] = round(m.pop("latency_ms_total") / m["calls"], 1) if m["calls"] else 0.0

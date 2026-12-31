@@ -14,7 +14,7 @@ from .helpers import new_engine
 
 @pytest.fixture
 def client():
-    settings = Settings(ollama_base_url=None, litellm_base_url=None, log_json=False, _env_file=None)
+    settings = Settings(llm_base_url=None, log_json=False, _env_file=None)
     app = create_app(settings, build_container(settings, in_memory=True))
     with TestClient(app) as c:
         yield c

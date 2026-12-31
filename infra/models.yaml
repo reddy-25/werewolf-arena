@@ -1,0 +1,27 @@
+# The model names players may use: the names the OpenAI-compatible gateway serves (WW_LLM_BASE_URL). Here they are the
+# shared LiteLLM gateway's names; for another endpoint, list its names instead (or set WW_LLM_MODELS_FILE= to accept any
+# name and let the endpoint reject unknown ones).
+#
+# Per model, all optional:
+#   input_per_mtok / output_per_mtok  USD per million tokens. Used only when the gateway does not report a cost
+#                                     (x-litellm-response-cost); it does for Groq and Gemini, not for Cloudflare. These are
+#                                     list-price equivalents: the free tiers bill $0, but cost caps need a number.
+#   max_parallel                      calls to this model in flight at once, across concurrent games.
+#   params                            extra request fields sent with every call to this model.
+models:
+  # Local Ollama on the host, behind the gateway: free, slow, one call at a time.
+  local-qwen3-4b: {max_parallel: 1, params: {reasoning_effort: none}}
+  local-gemma3-4b: {max_parallel: 1}
+  local-qwen3-vl-4b: {max_parallel: 1, params: {reasoning_effort: none}}
+  # Groq (falls back to the -cf twin on Cloudflare when its daily cap is hit). ~100 requests/day, 8k tokens/min each.
+  gpt-oss-120b: {input_per_mtok: 0.15, output_per_mtok: 0.60, max_parallel: 1, params: {reasoning_effort: low}}
+  gpt-oss-20b: {input_per_mtok: 0.075, output_per_mtok: 0.30, max_parallel: 1, params: {reasoning_effort: low}}
+  qwen3.8-27b: {input_per_mtok: 0.29, output_per_mtok: 0.59, max_parallel: 1}
+  # Cloudflare Workers AI (daily neuron allowance shared by every Cloudflare model).
+  llama-3.3-70b: {input_per_mtok: 0.29, output_per_mtok: 2.25, max_parallel: 2}
+  mistral-small-3.1: {input_per_mtok: 0.35, output_per_mtok: 0.56, max_parallel: 2}
+  # Gemini (free usage may be used by Google to improve its products: fine for public game data).
+  gemini-flash: {input_per_mtok: 0.30, output_per_mtok: 2.50, max_parallel: 2}
+  gemini-pro: {input_per_mtok: 1.25, output_per_mtok: 10.0, max_parallel: 1}
+  # OpenRouter free pool: 50 requests/day in total, so only for a handful of calls.
+  nemotron-ultra: {max_parallel: 1}

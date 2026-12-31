@@ -1,8 +1,8 @@
 """Command line entry points.
 
-    werewolf run --games 3 --players ollama/qwen3:4b,ollama/gemma3:4b --seed 7 --out logs/
+    werewolf run --games 3 --players local-qwen3-4b,gpt-oss-20b --seed 7 --out logs/
     werewolf run --games 100 --players random --memory
-    werewolf tournament --name m2-local --entrants ollama/qwen3:4b,ollama/gemma3:4b,random --games 18 --max-games 4
+    werewolf tournament --name mixed --entrants gpt-oss-20b,llama-3.3-70b,random --games 8 --max-games 4 --cost-cap 1
     werewolf report --name m2-local --out bench/m2-local
     WW_RUN_MODE=queue werewolf worker --slots 2
     werewolf site --bench bench --out _site

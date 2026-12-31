@@ -42,10 +42,10 @@ async def db():
 
 async def test_a_full_game_round_trips_through_postgres(db):
     repos = postgres_repositories(db)
-    router = ModelRouter(NoOpTracer(), ollama=FakeLLM(), gateway=None)
+    router = ModelRouter(NoOpTracer(), gateway=FakeLLM())
     service = GameService(repos, GameRunner(repos, NoOpTracer(), fixed_clock), PlayerFactory(router, PromptBuilder(), 0.7),
                           GameWorker(1), fixed_clock)
-    roster = [PlayerSpec("llm", "ollama/fake"), *[PlayerSpec("random")] * 6]
+    roster = [PlayerSpec("llm", "fake-model"), *[PlayerSpec("random")] * 6]
     game = await service.run_inline(GameSpec(roster, seed=5, config=GameConfig(discussion_rounds=1)))
 
     assert game.status is GameStatus.FINISHED and game.model_calls > 0 and game.prompt_tokens == 100 * game.model_calls
@@ -53,7 +53,7 @@ async def test_a_full_game_round_trips_through_postgres(db):
     assert [e["seq"] for e in events] == list(range(len(events)))
     assert events[-1]["type"] == "game_ended" and events[-1]["payload"]["winner"] == game.winner
     players = await service.players(game.id)
-    assert [p.seat for p in players] == list(range(7)) and players[0].model == "ollama/fake"
+    assert [p.seat for p in players] == list(range(7)) and players[0].model == "fake-model"
     calls = await service.model_calls(game.id)
     assert len(calls) == game.model_calls and all(c["player"] == "Ada" for c in calls)
     assert [g.id for g in await service.list_page(10, 0, GameStatus.FINISHED)] == [game.id]
@@ -64,17 +64,17 @@ async def test_a_full_game_round_trips_through_postgres(db):
 
 async def test_a_tournament_resumes_and_reports_from_postgres(db):
     repos = postgres_repositories(db)
-    router = ModelRouter(NoOpTracer(), ollama=FakeLLM(), gateway=None)
+    router = ModelRouter(NoOpTracer(), gateway=FakeLLM())
     games = GameService(repos, GameRunner(repos, NoOpTracer(), fixed_clock), PlayerFactory(router, PromptBuilder(), 0.7),
                         GameWorker(1), fixed_clock)
     service = TournamentService(repos, games, fixed_clock)
-    t = await service.create(TournamentSpec("pg", ["ollama/fake", "random"], 2, 4, GameConfig(discussion_rounds=1)))
+    t = await service.create(TournamentSpec("pg", ["fake-model", "random"], 2, 4, GameConfig(discussion_rounds=1)))
     assert (await service.run(t.id, max_games=1)).remaining == 1
     done = await service.run(t.id)
     assert done.remaining == 0 and (await repos.tournaments.get_by_name("pg")).status.value == "finished"
     report = (await service.report(t.id, bootstrap_samples=20)).to_dict()
     assert report["cost"]["model_calls"] == sum(g["model_calls"] for g in report["games"]) > 0
-    assert report["cost"]["by_model"]["ollama/fake"]["prompt_tokens"] == 100 * report["cost"]["model_calls"]
+    assert report["cost"]["by_model"]["fake-model"]["prompt_tokens"] == 100 * report["cost"]["model_calls"]
 
 
 async def test_workers_claim_with_skip_locked_leases_and_take_over_expired_ones(db):
@@ -83,7 +83,7 @@ async def test_workers_claim_with_skip_locked_leases_and_take_over_expired_ones(
     from app.services.queue_worker import QueueWorker
 
     repos = postgres_repositories(db)
-    router = ModelRouter(NoOpTracer(), ollama=FakeLLM(), gateway=None)
+    router = ModelRouter(NoOpTracer(), gateway=FakeLLM())
     games = GameService(repos, GameRunner(repos, NoOpTracer(), fixed_clock), PlayerFactory(router, PromptBuilder(), 0.7),
                         GameWorker(1), fixed_clock, queue_mode=True)
     spec = GameSpec([PlayerSpec("random")] * 7, seed=1, config=GameConfig(discussion_rounds=1))

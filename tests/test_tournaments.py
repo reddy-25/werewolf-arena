@@ -23,7 +23,7 @@ from .test_llm_player import FakeLLM
 
 @pytest.fixture
 def tournaments(repos, runner):
-    router = ModelRouter(NoOpTracer(), ollama=FakeLLM(), gateway=None)
+    router = ModelRouter(NoOpTracer(), gateway=FakeLLM())
     games = GameService(repos, runner, PlayerFactory(router, PromptBuilder(), 0.7), GameWorker(1), fixed_clock)
     return TournamentService(repos, games, fixed_clock)
 
@@ -41,7 +41,7 @@ def test_balanced_schedule_gives_every_entrant_every_role_equally_and_two_differ
 
 
 async def test_tournament_runs_in_chunks_resumes_and_reports(tournaments, repos):
-    spec = TournamentSpec("t1", ["ollama/fake", "random"], games=4, seed=9, config=GameConfig(discussion_rounds=1))
+    spec = TournamentSpec("t1", ["fake-model", "random"], games=4, seed=9, config=GameConfig(discussion_rounds=1))
     t = await tournaments.create(spec)
     with pytest.raises(ConfigError):
         await tournaments.create(spec)
@@ -62,7 +62,7 @@ async def test_tournament_runs_in_chunks_resumes_and_reports(tournaments, repos)
 
     report = (await tournaments.report(t.id, bootstrap_samples=50)).to_dict()
     lb, cost = report["leaderboard"], report["cost"]
-    assert lb["games"] == 4 and {r["entrant"] for r in lb["rows"]} == {"ollama/fake", "random"}
+    assert lb["games"] == 4 and {r["entrant"] for r in lb["rows"]} == {"fake-model", "random"}
     assert all(r["wolf_seats"] == 4 and r["village_seats"] == 10 for r in lb["rows"])
     win = lb["rows"][0]["win_rate"]
     assert win["low"] <= win["value"] <= win["high"]
@@ -92,7 +92,7 @@ def test_rating_ranks_the_entrant_whose_side_keeps_winning_first():
 def fake_tournaments(repos, runner):
     from app.llm.fake import FakeClient
 
-    router = ModelRouter(NoOpTracer(), ollama=None, gateway=None, fake=FakeClient())
+    router = ModelRouter(NoOpTracer(), gateway=None, fake=FakeClient())
     games = GameService(repos, runner, PlayerFactory(router, PromptBuilder(), 0.7), GameWorker(1), fixed_clock)
     return TournamentService(repos, games, fixed_clock)
 
@@ -113,8 +113,10 @@ async def test_prompt_variants_are_separate_agents(fake_tournaments, repos):
     t = await fake_tournaments.create(TournamentSpec("agents", ["fake/a", "fake/a#strategist"], games=2, seed=2,
                                                      config=GameConfig(discussion_rounds=1)))
     await fake_tournaments.run(t.id)
-    rows = (await fake_tournaments.report(t.id, bootstrap_samples=10)).leaderboard.rows
-    assert {r.entrant for r in rows} == {"fake/a", "fake/a#strategist"}
+    report = await fake_tournaments.report(t.id, bootstrap_samples=10)
+    assert {r.entrant for r in report.leaderboard.rows} == {"fake/a", "fake/a#strategist"}
+    fake_a = report.cost["by_model"]["fake/a"]
+    assert fake_a["served_by"] == {"fake fake/a": fake_a["calls"]}  # provider and upstream model reach the report
     game = (await repos.games.for_tournament(t.id))[0]
     calls = await repos.calls.for_game(game.id)
     variant_of = {p.name: p.variant for p in await repos.games.players(game.id)}

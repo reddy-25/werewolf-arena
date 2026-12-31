@@ -68,10 +68,11 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append(f"- The same games with a poll after every speech would have needed {cost['every_turn_poll_calls']} "
                      f"poll calls and {cost['every_turn_model_calls']} calls in total: day_start saved {saved:.0%} "
                      "of all calls.")
-    lines += ["", "| Model | Calls | Retries | Failed | Prompt tok | Completion tok | Mean latency | Cost |",
-              "|---|---|---|---|---|---|---|---|"]
+    lines += ["", "| Model | Served by (provider, upstream model: calls) | Calls | Retries | Failed | Prompt tok | "
+              "Completion tok | Mean latency | Cost |", "|---|---|---|---|---|---|---|---|---|"]
     for model, m in sorted(cost["by_model"].items()):
-        lines.append(f"| `{model}` | {m['calls']} | {m['retries']} | {m['failed']} | {m['prompt_tokens']:,} | "
+        served = "; ".join(f"{k}: {v}" for k, v in sorted(m.get("served_by", {}).items()))
+        lines.append(f"| `{model}` | {served} | {m['calls']} | {m['retries']} | {m['failed']} | {m['prompt_tokens']:,} | "
                      f"{m['completion_tokens']:,} | {m['mean_latency_ms'] / 1000:.1f} s | ${m['cost_usd']:.4f} |")
     lines += ["", "Calls by decision kind: " + ", ".join(f"{k} {v}" for k, v in sorted(cost["by_kind"].items())), ""]
     return "\n".join(lines)

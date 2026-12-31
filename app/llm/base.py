@@ -24,6 +24,7 @@ class Completion:
     completion_tokens: int
     latency_ms: float
     cost_usd: float
+    upstream: str = ""  # the model id that actually served the call (after any gateway fallback), when known
 
 
 class LLMClient(Protocol):

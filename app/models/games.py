@@ -11,7 +11,7 @@ from app.domain.roles import STANDARD_SEVEN
 class PlayerSpecIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["random", "llm", "human"] = "random"
-    model: str | None = Field(default=None, examples=["ollama/qwen3:4b"])
+    model: str | None = Field(default=None, examples=["gpt-oss-20b"])
     variant: str = Field(default="baseline", description="Prompt variant: baseline, strategist or evidence.")
 
     @model_validator(mode="after")

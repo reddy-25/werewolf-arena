@@ -10,7 +10,7 @@ from app.domain.config import PollMode, RevealOnDeath
 class CreateTournamentIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")
-    entrants: list[str] = Field(min_length=1, max_length=7, examples=[["ollama/qwen3:4b", "ollama/gemma3:4b", "random"]])
+    entrants: list[str] = Field(min_length=1, max_length=7, examples=[["gpt-oss-20b", "llama-3.3-70b", "random"]])
     games: int = Field(ge=1, le=500)
     seed: int = Field(default=1, ge=0)
     discussion_rounds: int = Field(default=2, ge=1, le=4)

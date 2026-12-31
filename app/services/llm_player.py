@@ -79,4 +79,4 @@ def parse_action(text: str, request: DecisionRequest) -> tuple[Action | None, st
 def _record(model: str, c: Completion, request: DecisionRequest, attempt: int, messages: list[ChatMessage],
             error: str | None) -> ModelCall:
     return ModelCall(model, c.provider, request.kind.value, attempt, [m.to_dict() for m in messages], c.text,
-                     c.prompt_tokens, c.completion_tokens, c.latency_ms, c.cost_usd, error)
+                     c.prompt_tokens, c.completion_tokens, c.latency_ms, c.cost_usd, error, c.upstream)

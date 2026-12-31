@@ -194,12 +194,13 @@ class PostgresModelCallRepository:
         c = t.model_calls.c
         query = (select(c.model, c.kind, func.count(), func.sum(case((c.attempt > 1, 1), else_=0)), func.count(c.error),
                         func.sum(c.prompt_tokens), func.sum(c.completion_tokens), func.sum(c.cost_usd),
-                        func.sum(c.latency_ms))
-                 .where(c.game_id.in_(list(game_ids))).group_by(c.model, c.kind).order_by(c.model, c.kind))
+                        func.sum(c.latency_ms), c.provider, c.upstream)
+                 .where(c.game_id.in_(list(game_ids))).group_by(c.model, c.kind, c.provider, c.upstream)
+                 .order_by(c.model, c.kind))
         async with self._engine.connect() as conn:
             rows = (await conn.execute(query)).all()
         return [UsageRow(r[0], r[1], int(r[2]), int(r[3] or 0), int(r[4]), int(r[5] or 0), int(r[6] or 0),
-                         float(r[7] or 0), float(r[8] or 0)) for r in rows]
+                         float(r[7] or 0), float(r[8] or 0), r[9], r[10]) for r in rows]
 
 
 _TOURNAMENT_FIELDS = ("id", "name", "seed", "games", "spec", "created_at", "status", "finished_at", "cost_cap_usd")

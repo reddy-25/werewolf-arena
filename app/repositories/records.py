@@ -82,7 +82,7 @@ class TournamentRecord:
 
 @dataclass(frozen=True, slots=True)
 class UsageRow:
-    """Model calls aggregated by model and decision kind."""
+    """Model calls aggregated by model, decision kind, and the provider and upstream model that served them."""
 
     model: str
     kind: str
@@ -93,3 +93,5 @@ class UsageRow:
     completion_tokens: int
     cost_usd: float
     latency_ms_total: float
+    provider: str = ""
+    upstream: str = ""

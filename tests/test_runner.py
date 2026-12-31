@@ -92,7 +92,7 @@ async def test_an_interrupted_game_resumes_from_its_action_log(repos, runner):
     from app.services.prompts import PromptBuilder
     from app.services.worker import GameWorker
 
-    factory = PlayerFactory(ModelRouter(NoOpTracer(), None, None), PromptBuilder(), 0.7)
+    factory = PlayerFactory(ModelRouter(NoOpTracer(), None), PromptBuilder(), 0.7)
     service = GameService(repos, runner, factory, GameWorker(1), fixed_clock)
     game_id, engine, players, _ = await service.prepare(GameSpec([PlayerSpec("random")] * 7, seed=11))
 

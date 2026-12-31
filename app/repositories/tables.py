@@ -113,6 +113,7 @@ model_calls = Table(
     Column("latency_ms", Float, nullable=False),
     Column("cost_usd", Float, nullable=False),
     Column("error", Text),
+    Column("upstream", String(128), nullable=False, server_default=""),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Index("ix_model_calls_game", "game_id", "id"),
 )

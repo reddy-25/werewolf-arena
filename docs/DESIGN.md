@@ -10,7 +10,8 @@ Goals
 - Reproducible games: one seed plus the recorded actions replays a game exactly.
 - Fair play: a player only ever sees what its role may know, and acts only through validated JSON actions.
 - Measurable: every prompt, response, token count, latency and cost is stored; metrics come only from logged games.
-- Cheap to run locally (4B models through Ollama), with cloud models as an option.
+- No dependency on a single provider: every model call goes through one OpenAI-compatible gateway, so local 4B models
+  (Ollama) and hosted free tiers (Groq, Cloudflare, Gemini, OpenRouter) are just model names.
 
 Non-goals (for now): real-time spectating, user accounts, variable role sets beyond the 7-player standard.
 
@@ -24,9 +25,9 @@ Non-goals (for now): real-time spectating, user accounts, variable role sets bey
             │               repositories ◄── GameRunner ──► Player (random | scripted | llm | human)
             └─────────────────────┼──────────────│─────────┘            │
                                   ▼              ▼                      ▼
-                              Postgres     GameEngine (pure)       ModelRouter ─► Ollama (host)
-                         games, players,   rules, state machine,                └► LiteLLM gateway ─► cloud
-                         events, calls     information hiding
+                              Postgres     GameEngine (pure)       ModelRouter ─► gateway (OpenAI-compatible)
+                         games, players,   rules, state machine,          shared LiteLLM :8090 ─► Ollama, Groq,
+                         events, calls     information hiding             Cloudflare, Gemini, OpenRouter
 
  CLI (werewolf run) ── same GameService/GameRunner, inline instead of the worker
  werewolf worker (queue mode) ── claims queued games from Postgres (SKIP LOCKED leases), resumes by replay
@@ -45,10 +46,10 @@ Components
   persists events and model calls as they happen.
 - **GameService**: validates a game spec, assigns seats, persists the game and roster, hands the game to the worker.
 - **GameWorker**: runs games as background tasks with bounded concurrency.
-- **ModelRouter** (`app/llm`): one adapter for every model; `ollama/<name>` goes to Ollama directly, `fake/<name>` to an
-  in-process fake provider (tests and dry runs), any other id to the LiteLLM gateway (OpenAI-compatible). Reports
-  tokens, latency and cost per call. Gateway model names, prices and per-model parallelism come from the gateway's own
-  config file (§3.11).
+- **ModelRouter** (`app/llm`): one adapter for every model; `fake/<name>` goes to an in-process fake provider (tests
+  and dry runs), every other id to the OpenAI-compatible gateway. Reports tokens, latency, cost, and the provider and
+  upstream model that served each call. Accepted names, prices and per-model parallelism come from `infra/models.yaml`
+  (§3.11).
 - **Repositories** (`app/repositories`): protocols with Postgres and in-memory implementations.
 - **Controllers** (`app/controllers`): thin FastAPI routers; Pydantic schemas live in `app/models`.
 - **Core** (`app/core`): settings (pydantic-settings, `WW_` prefix), JSON logging, OpenTelemetry, and the composition
@@ -85,8 +86,8 @@ Components
   status='queued' OR (status='running' AND lease_until < now) ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED)
   RETURNING *`. Workers extend the lease every lease/3 while they play. The API stays stateless and capacity scales by
   adding worker processes.
-- Throughput levers: per-provider concurrency limits and rate-limit backoff in the router; Ollama
-  `OLLAMA_NUM_PARALLEL`; the gateway for cloud models; `poll_mode=day_start` (the default) instead of `every_turn`, since
+- Throughput levers: per-model concurrency limits and rate-limit backoff in the router; Ollama
+  `OLLAMA_NUM_PARALLEL`; spreading entrants over providers (each has its own rate-limit bucket); `poll_mode=day_start` (the default) instead of `every_turn`, since
   per-speech polls were 64% of the calls in the first smoke game.
 - Storage: events are append-only, keyed `(game_id, seq)`; `model_calls` is the largest table (full prompts). Partition
   by month or move prompt bodies to object storage once it grows past a few GB.
@@ -144,7 +145,7 @@ All actions are Pydantic models (discriminated on `type`, `extra="forbid"`), eac
 | `vote` | `vote` | `target` ∈ living others, or null (abstain) | every living player |
 
 `DecisionRequest.json_schema()` narrows the schema per request (targets as an `enum`), which is passed to providers
-that support constrained output (Ollama `format`, OpenAI `response_format`). The engine still validates every action.
+as OpenAI `response_format` (LiteLLM translates it per provider, e.g. to Ollama `format`). The engine still validates every action.
 
 ### 3.4 Player interface
 ```python
@@ -185,7 +186,7 @@ tournaments(id uuid pk, name unique, seed, games, status, spec jsonb, created_at
 game_actions(game_id fk, idx, player, action jsonb, defaulted)        pk (game_id, idx); the replay log
 players(game_id fk, seat, name, role, kind, model)                 pk (game_id, seat)
 events(game_id fk, seq, day, phase, type, actor, visibility jsonb, payload jsonb, created_at)   pk (game_id, seq)
-model_calls(id identity pk, game_id fk, player, event_seq, kind, model, provider, attempt,
+model_calls(id identity pk, game_id fk, player, event_seq, kind, model, provider, upstream, attempt,
             messages jsonb, response, prompt_tokens, completion_tokens, latency_ms, cost_usd, error, created_at)
             index (game_id, id)
 ```
@@ -247,13 +248,30 @@ games; the replay page shows the seats, a timeline, the transcript and votes, an
 chat, night actions, private polls, notes and defaults. With `every_turn` polls each speech shows its swings.
 
 ### 3.11 Gateway, agents and cost caps
-- **One config for gateway and app**: `infra/litellm.yaml` is the LiteLLM gateway's `model_list`. The app reads the same
-  file (`WW_LITELLM_CONFIG`): only its `model_name`s are accepted for the gateway (a typo is a 422 at creation, not a
-  failed game); `model_info.input_cost_per_token` / `output_cost_per_token` price calls when the gateway does not send
-  `x-litellm-response-cost`; `model_info.max_parallel_requests` (our key, ignored by LiteLLM) caps concurrent calls per
-  model in the router.
+- **One model path**: players reach every model through one OpenAI-compatible endpoint, `WW_LLM_BASE_URL` (the API root
+  including `/v1`) with `WW_LLM_API_KEY` as a Bearer token. The default is the shared LiteLLM gateway on the host
+  (`http://localhost:8090/v1`, `http://host.docker.internal:8090/v1` from the app container), which serves local
+  Ollama models and hosted free tiers under short names (`local-qwen3-4b`, `gpt-oss-20b`, `llama-3.3-70b`, ...). The
+  client is generic: a hosted provider's own `/v1`, or Ollama's `http://localhost:11434/v1`, works the same way. There
+  is no direct Ollama path any more: one path means one retry policy, one cost rule and one place to record who served
+  a call.
+- **Why the shared gateway, not our own**: until M4 the compose file had an optional `litellm` profile with its own
+  config (`infra/litellm.yaml`, port 8240). It is retired. The shared gateway already holds every provider key (read
+  from the macOS Keychain at start, never on disk), the Groq -> Cloudflare fallbacks and the retry policy, and serves
+  every personal project; a second gateway would duplicate keys and drift from it. A self-contained setup needs no
+  second gateway either: point `WW_LLM_BASE_URL` at any OpenAI-compatible server and list its names.
+- **Model catalog** (`infra/models.yaml`, `WW_LLM_MODELS_FILE`): the accepted names (a typo is a 422 at creation, not a
+  failed game; an empty setting accepts any name), and per model an optional price (`input_per_mtok`,
+  `output_per_mtok`), `max_parallel` (concurrent calls per model in the router) and `params` (extra request fields, e.g.
+  `reasoning_effort: low` for gpt-oss so reasoning does not eat the token budget). Prices are list-price equivalents:
+  the free tiers bill $0, but cost caps and the cost report need a number. The gateway's `x-litellm-response-cost`
+  header wins when present (Groq, Gemini); Cloudflare calls are priced from the catalog.
+- **Provenance**: each model call stores `provider` and `upstream` (migration 0005), read from LiteLLM's
+  `x-litellm-model-name` / `x-litellm-model-api-base` headers (else the endpoint host and the response's `model`). A
+  Groq model that fell back to its Cloudflare twin is therefore visible per call, and the cost report lists, per entrant,
+  which provider and upstream model served how many calls.
 - **Gateway client**: 429, 408/409 and 5xx responses and transport errors are retried with exponential backoff and
-  jitter (`WW_GATEWAY_MAX_RETRIES`, default 3), honouring `Retry-After`; other 4xx fail at once. A call that still fails
+  jitter (`WW_LLM_MAX_RETRIES`, default 3), honouring `Retry-After`; other 4xx fail at once. A call that still fails
   becomes the player's retry-then-default path, so a provider outage never crashes a game.
 - **Agents**: an entrant is `random`, a model id, or `model#variant`, where the variant is a named prompt strategy
   (`baseline`, `strategist`, `evidence`) appended to the system prompt. The leaderboard ranks agents, so a tournament
@@ -289,6 +307,7 @@ chat, night actions, private polls, notes and defaults. With `every_turn` polls 
    tournament cost report; first published local-model tournament.
 3. **Replay viewer (done)**: static site generated from game logs (GitHub Pages): transcript, votes, timeline, reveal toggle,
    per-speech poll swings; leaderboard page. Game resumption by replay; worker processes with `SKIP LOCKED` leases.
-4. **Cloud models and prompts (done; cloud runs not run, no keys)**: Haiku and gpt-4o-mini through the gateway, prompt variants as "agents", cost caps per
-   tournament.
+4. **Gateway models and prompts (done)**: every model through the shared OpenAI-compatible gateway, provider and
+   upstream recorded per call, prompt variants as "agents", cost caps per tournament; an agents tournament and a
+   mixed-provider tournament.
 5. **Human player (done)**: `HumanPlayer` behind the same interface, decisions over WebSocket, a minimal play UI.

@@ -40,25 +40,28 @@ The full HLD/LLD and the milestone plan are in [docs/DESIGN.md](docs/DESIGN.md).
 cp .env.example .env && docker compose up -d     # API on http://localhost:8201, docs at /docs
 ```
 
-Local models come from the Ollama app on the host (`ollama pull qwen3:4b gemma3:4b`). Cloud models go through the LiteLLM
-gateway: put the keys in `.env` and run `docker compose --profile litellm up -d`.
+Every model call goes through one OpenAI-compatible gateway: by default a LiteLLM gateway on the host at
+`http://localhost:8090/v1` that serves local Ollama models and hosted free tiers under short names (`local-qwen3-4b`,
+`gpt-oss-20b`, `llama-3.3-70b`, `mistral-small-3.1`, ...). Set `WW_LLM_API_KEY` to its key; the accepted names (and
+list-price equivalents for cost caps) are in [infra/models.yaml](infra/models.yaml). Any other OpenAI-compatible server
+works too: set `WW_LLM_BASE_URL` (including `/v1`) and list its model names there.
 
 ```bash
 # start a game through the API
 curl -s localhost:8201/games -H 'content-type: application/json' -d '{"seed": 7, "players": [
-  {"kind":"llm","model":"ollama/qwen3:4b"},{"kind":"llm","model":"ollama/gemma3:4b"},
-  {"kind":"llm","model":"ollama/qwen3:4b"},{"kind":"llm","model":"ollama/gemma3:4b"},
-  {"kind":"llm","model":"ollama/qwen3:4b"},{"kind":"llm","model":"ollama/gemma3:4b"},
-  {"kind":"llm","model":"ollama/qwen3:4b"}]}'
+  {"kind":"llm","model":"gpt-oss-20b"},{"kind":"llm","model":"llama-3.3-70b"},
+  {"kind":"llm","model":"gpt-oss-20b"},{"kind":"llm","model":"llama-3.3-70b"},
+  {"kind":"random"},{"kind":"random"},{"kind":"random"}]}'
 curl -s localhost:8201/games/<id>            # status, result, tokens, cost
 curl -s localhost:8201/games/<id>/events     # full replay log
 
 # or from the CLI (venv: python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]")
-werewolf run --games 1 --players ollama/qwen3:4b,ollama/gemma3:4b --seed 1 --out logs/
+export WW_LLM_API_KEY=...                                   # the gateway key; keep it out of tracked files
+werewolf run --games 1 --players local-qwen3-4b,gpt-oss-20b --seed 1 --out logs/
 werewolf run --games 200 --players random --memory          # engine-only, no database
 
 # a seeded, role-balanced tournament; re-run the same command to resume, --max-games to run it in chunks
-werewolf tournament --name demo --entrants ollama/qwen3:4b,ollama/gemma3:4b,random --games 12 --max-games 4
+werewolf tournament --name demo --entrants gpt-oss-20b,llama-3.3-70b,random --games 8 --max-games 4 --cost-cap 0.50
 werewolf report --name demo --out bench/demo                 # leaderboard + cost report + replay logs
 werewolf site --bench bench --out _site                      # the static replay site (what GitHub Pages serves)
 
@@ -71,7 +74,8 @@ talks to the server over a WebSocket (`/games/{id}/play`), and the engine treats
 
 Agents and budgets: an entrant can be `model#variant`, a model with a named prompt strategy (`strategist`, `evidence`),
 so the leaderboard can compare prompts on one model. `--cost-cap 2.50` stops a tournament before its spend would
-cross $2.50. Gateway model names and prices come from the same `infra/litellm.yaml` the LiteLLM gateway loads.
+cross $2.50. Every model call records the provider and upstream model that served it (a Groq model that fell back to
+Cloudflare shows as such), and the cost report lists them per entrant.
 
 Rules are configurable per game and per tournament: `poll_mode` (`day_start` by default, `every_turn` for per-speech
 persuasion swings, or `off`) and `reveal_on_death` (`all` by default, classic rules, or `votes_only`).

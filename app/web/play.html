@@ -27,7 +27,8 @@
   <h1>Werewolf Arena: play against bots</h1>
   <section class="card" id="setup">
     <p>You take one of 7 seats; the other 6 are bots. Bots: <code>random</code>, or a model id such as
-      <code>ollama/qwen3:4b</code> (needs Ollama on the server).</p>
+      a gateway model name such as
+      <code>gpt-oss-20b</code> or <code>local-qwen3-4b</code>.</p>
     <label>Bots <input type="text" id="bots" value="random"></label>
     <p><button class="primary" id="start">Start a game</button> <span id="setup-error" class="error"></span></p>
   </section>

@@ -108,10 +108,10 @@ class InMemoryModelCallRepository:
         return totals_of(self._calls.get(game_id, []))
 
     async def usage(self, game_ids: Sequence[uuid.UUID]) -> list[UsageRow]:
-        rows: dict[tuple[str, str], list[float]] = {}
+        rows: dict[tuple[str, str, str, str], list[float]] = {}
         for gid in game_ids:
             for c in self._calls.get(gid, []):
-                r = rows.setdefault((c["model"], c["kind"]), [0, 0, 0, 0, 0, 0.0, 0.0])
+                r = rows.setdefault((c["model"], c["kind"], c["provider"], c["upstream"]), [0, 0, 0, 0, 0, 0.0, 0.0])
                 r[0] += 1
                 r[1] += c["attempt"] > 1
                 r[2] += c["error"] is not None
@@ -119,8 +119,8 @@ class InMemoryModelCallRepository:
                 r[4] += c["completion_tokens"]
                 r[5] += c["cost_usd"]
                 r[6] += c["latency_ms"]
-        return [UsageRow(m, k, int(r[0]), int(r[1]), int(r[2]), int(r[3]), int(r[4]), r[5], r[6])
-                for (m, k), r in sorted(rows.items())]
+        return [UsageRow(m, k, int(r[0]), int(r[1]), int(r[2]), int(r[3]), int(r[4]), r[5], r[6], p, u)
+                for (m, k, p, u), r in sorted(rows.items())]
 
 
 class InMemoryTournamentRepository:

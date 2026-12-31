@@ -12,7 +12,7 @@ SEVEN_RANDOM = [{"kind": "random"}] * 7
 
 @pytest.fixture
 def client():
-    settings = Settings(ollama_base_url=None, litellm_base_url=None, log_json=False, _env_file=None)
+    settings = Settings(llm_base_url=None, log_json=False, _env_file=None)
     app = create_app(settings, build_container(settings, in_memory=True))
     with TestClient(app) as c:
         yield c
@@ -47,7 +47,7 @@ def test_start_a_game_then_read_its_status_and_replay_log(client):
 
 def test_bad_requests_are_rejected(client):
     assert client.post("/games", json={"players": SEVEN_RANDOM[:3]}).status_code == 422
-    unknown = client.post("/games", json={"players": [{"kind": "llm", "model": "ollama/qwen3:4b"}] * 7})
+    unknown = client.post("/games", json={"players": [{"kind": "llm", "model": "gpt-oss-20b"}] * 7})
     assert unknown.status_code == 422 and "no provider" in unknown.json()["detail"]
     assert client.get("/games/00000000-0000-0000-0000-000000000000").status_code == 404
 

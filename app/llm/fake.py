@@ -36,7 +36,8 @@ class FakeClient:
         prompt_tokens = sum(len(m.content) for m in messages) // 4
         completion_tokens = max(1, len(text) // 4)
         return Completion(text, model, self.provider, prompt_tokens, completion_tokens,
-                          (time.perf_counter() - started) * 1000, self._price.cost(prompt_tokens, completion_tokens))
+                          (time.perf_counter() - started) * 1000, self._price.cost(prompt_tokens, completion_tokens),
+                          upstream=model)
 
 
 def _legal_reply(schema: dict[str, Any]) -> dict[str, Any]:

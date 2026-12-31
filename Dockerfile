@@ -7,6 +7,7 @@ RUN mkdir app && touch app/__init__.py && pip install . && rm -rf app
 
 COPY app ./app
 COPY migrations ./migrations
+COPY infra ./infra
 COPY alembic.ini ./
 RUN pip install --no-deps . && useradd --create-home --uid 10001 arena
 USER arena
