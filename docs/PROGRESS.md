@@ -32,7 +32,10 @@ Decisions taken on the user's behalf
 - 20 games (a multiple of 4 entrants, so roles are exactly balanced), seed 2026, default rules.
 - Runs in chunks of a few games under the shared heavy-job lock.
 
-Status: the tournament is running; numbers will be added here when it finishes.
+Status (08:50): 8 of 20 games finished. The run shares the heavy-job lock with other projects, so it advances in
+chunks of 4 games when the lock is free. Games 1-8 ran on the milestone 2 code; later games run on the current code
+(the database was migrated to 0004 first). The game rules, prompts and model calls are unchanged between the two, so
+the games are comparable; the newer code also writes the action log.
 
 ## Milestone 3: replay viewer, resumption, queue workers (done, 2026-12-31)
 
@@ -88,6 +91,11 @@ Decisions taken on the user's behalf
 - Cloud models (claude-haiku, gpt-4o-mini): **not run (no key)**. They are configured in `infra/litellm.yaml` with
   their list prices, and the same code path is exercised with the fake provider and a local model behind the gateway.
 - Variants are short system-prompt additions, not different pipelines, so a comparison isolates the prompt.
+
+Dry run (fake provider, `bench/dry-runs/m4-fake-capped`): agents `fake/a`, `fake/a#strategist`, `fake/a#evidence`,
+12 games scheduled, cap $0.25. Four games finished ($0.19); the fifth was aborted mid-game at $0.250062 spent (one
+call past the cap) and the tournament stopped as `capped`. The report now shows spend over finished games and over
+all games.
 
 Left: a local agents tournament (one model, three variants) and an end-to-end gateway game with a local model; these
 are heavy jobs and run after the milestone 2 tournament releases the shared lock.
