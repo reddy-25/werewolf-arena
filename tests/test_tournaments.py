@@ -86,3 +86,39 @@ def test_rating_ranks_the_entrant_whose_side_keeps_winning_first():
     assert ratings["A"] > ratings["B"] > ratings["C"]
     board = build_leaderboard(games, samples=100)
     assert [r.entrant for r in board.rows] == ["A", "B", "C"]
+
+
+@pytest.fixture
+def fake_tournaments(repos, runner):
+    from app.llm.fake import FakeClient
+
+    router = ModelRouter(NoOpTracer(), ollama=None, gateway=None, fake=FakeClient())
+    games = GameService(repos, runner, PlayerFactory(router, PromptBuilder(), 0.7), GameWorker(1), fixed_clock)
+    return TournamentService(repos, games, fixed_clock)
+
+
+async def test_cost_cap_stops_the_tournament_and_never_overshoots_by_more_than_a_call(fake_tournaments, repos):
+    spec = TournamentSpec("capped", ["fake/a", "fake/b#strategist"], games=6, seed=1,
+                          config=GameConfig(discussion_rounds=1), cost_cap_usd=0.05)
+    t = await fake_tournaments.create(spec)
+    progress = await fake_tournaments.run(t.id)
+    assert progress.tournament.status is TournamentStatus.CAPPED and progress.remaining > 0
+    costs = [c["cost_usd"] for g in await repos.games.for_tournament(t.id) for c in await repos.calls.for_game(g.id)]
+    biggest_call = max(costs)
+    assert progress.spent_usd <= 0.05 + biggest_call
+    assert (await fake_tournaments.run(t.id)).ran_now == 0  # a capped tournament does not start more games
+
+
+async def test_prompt_variants_are_separate_agents(fake_tournaments, repos):
+    t = await fake_tournaments.create(TournamentSpec("agents", ["fake/a", "fake/a#strategist"], games=2, seed=2,
+                                                     config=GameConfig(discussion_rounds=1)))
+    await fake_tournaments.run(t.id)
+    rows = (await fake_tournaments.report(t.id, bootstrap_samples=10)).leaderboard.rows
+    assert {r.entrant for r in rows} == {"fake/a", "fake/a#strategist"}
+    game = (await repos.games.for_tournament(t.id))[0]
+    calls = await repos.calls.for_game(game.id)
+    variant_of = {p.name: p.variant for p in await repos.games.players(game.id)}
+    for c in calls:
+        assert ("Strategy notes." in c["messages"][0]["content"]) == (variant_of[c["player"]] == "strategist")
+    with pytest.raises(ConfigError, match="unknown prompt variant"):
+        await fake_tournaments.create(TournamentSpec("bad", ["fake/a#nope"], games=1))

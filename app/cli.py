@@ -104,7 +104,8 @@ async def cmd_tournament(container: Container, args: argparse.Namespace) -> int:
             print(f"tournament '{args.name}' does not exist; pass --entrants and --games to create it", file=sys.stderr)
             return 2
         entrants = [e.strip() for e in args.entrants.split(",") if e.strip()]
-        t = await service.create(TournamentSpec(args.name, entrants, args.games, args.seed, _config(args)))
+        t = await service.create(TournamentSpec(args.name, entrants, args.games, args.seed, _config(args),
+                                                args.cost_cap))
         print(json.dumps({"created": t.name, "id": str(t.id), "games": t.games, "entrants": entrants}), flush=True)
 
     finished: list[GameRecord] = []
@@ -113,6 +114,7 @@ async def cmd_tournament(container: Container, args: argparse.Namespace) -> int:
         print(json.dumps(await _summary(container, game)), flush=True)
     print(json.dumps({"tournament": t.name, "finished": progress.finished, "remaining": progress.remaining,
                       "failed_attempts": progress.failed, "ran_now": progress.ran_now,
+                      "spent_usd": round(progress.spent_usd, 6),
                       "status": progress.tournament.status.value}), flush=True)
     return 0
 
@@ -180,9 +182,10 @@ def main(argv: list[str] | None = None) -> int:
 
     t = sub.add_parser("tournament", help="create or resume a tournament")
     t.add_argument("--name", required=True)
-    t.add_argument("--entrants", help="comma-separated: random or model ids (only when creating)")
+    t.add_argument("--entrants", help="comma-separated agents: random, a model id, or model#variant (only when creating)")
     t.add_argument("--games", type=int, default=12)
     t.add_argument("--max-games", type=int, help="play at most this many games now, then stop (resume later)")
+    t.add_argument("--cost-cap", type=float, help="USD cap for the whole tournament (only when creating)")
     rules(t)
     common(t)
 

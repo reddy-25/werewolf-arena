@@ -28,6 +28,7 @@ tournaments = Table(
     Column("spec", JSONB, nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("finished_at", DateTime(timezone=True)),
+    Column("cost_cap_usd", Float),
 )
 
 games = Table(
@@ -67,6 +68,7 @@ players = Table(
     Column("role", String(16), nullable=False),
     Column("kind", String(16), nullable=False),
     Column("model", String(128)),
+    Column("variant", String(32), nullable=False, server_default="baseline"),
 )
 
 events = Table(

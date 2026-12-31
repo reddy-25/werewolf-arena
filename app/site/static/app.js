@@ -117,7 +117,8 @@ const WW = (() => {
   function renderReplay(log) {
     const players = log.players, events = log.events, game = log.game;
     const roles = Object.fromEntries(players.map((p) => [p.name, p.role]));
-    const model = Object.fromEntries(players.map((p) => [p.name, p.model || p.kind]));
+    const agent = (p) => (p.model ? (p.variant && p.variant !== "baseline" ? `${p.model}#${p.variant}` : p.model) : p.kind);
+    const model = Object.fromEntries(players.map((p) => [p.name, agent(p)]));
     const badge = (name) => `<span class="role ${esc(roles[name])}">${esc(roles[name])}</span>`;
     const who = (name) => `<span class="who">${esc(name)}</span>${badge(name)}`;
     const deaths = {};

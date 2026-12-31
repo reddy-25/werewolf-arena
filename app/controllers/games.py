@@ -28,7 +28,7 @@ def _detail(game: GameRecord, players: list[PlayerRecord]) -> GameDetailOut:
     reveal = game.status is GameStatus.FINISHED
     return GameDetailOut(
         **_game_out(game).model_dump(),
-        players=[PlayerOut(seat=p.seat, name=p.name, kind=p.kind, model=p.model, role=p.role if reveal else None)
+        players=[PlayerOut(seat=p.seat, name=p.name, kind=p.kind, model=p.model, variant=p.variant, role=p.role if reveal else None)
                  for p in players],
     )
 
@@ -44,7 +44,7 @@ async def _load(games: GameService, game_id: uuid.UUID) -> GameRecord:
 async def start_game(body: CreateGameIn, games: Games) -> GameOut:
     config = GameConfig(discussion_rounds=body.discussion_rounds, word_cap=body.word_cap, max_days=body.max_days,
                         poll_mode=body.poll_mode, reveal_on_death=body.reveal_on_death)
-    spec = GameSpec([PlayerSpec(p.kind, p.model) for p in body.players], body.seed, config)
+    spec = GameSpec([PlayerSpec(p.kind, p.model, p.variant) for p in body.players], body.seed, config)
     try:
         game = await games.create(spec)
     except ConfigError as exc:

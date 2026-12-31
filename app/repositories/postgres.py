@@ -62,7 +62,7 @@ class PostgresGameRepository:
         query = select(t.players).where(t.players.c.game_id == game_id).order_by(t.players.c.seat)
         async with self._engine.connect() as conn:
             rows = (await conn.execute(query)).all()
-        return [PlayerRecord(r.game_id, r.seat, r.name, r.role, r.kind, r.model) for r in rows]
+        return [PlayerRecord(r.game_id, r.seat, r.name, r.role, r.kind, r.model, r.variant) for r in rows]
 
     async def list_page(self, limit: int, offset: int, status: GameStatus | None = None) -> list[GameRecord]:
         query = select(t.games).order_by(t.games.c.created_at.desc()).limit(limit).offset(offset)
@@ -200,7 +200,7 @@ class PostgresModelCallRepository:
                          float(r[7] or 0), float(r[8] or 0)) for r in rows]
 
 
-_TOURNAMENT_FIELDS = ("id", "name", "seed", "games", "spec", "created_at", "status", "finished_at")
+_TOURNAMENT_FIELDS = ("id", "name", "seed", "games", "spec", "created_at", "status", "finished_at", "cost_cap_usd")
 
 
 def _tournament_from_row(row: Any) -> TournamentRecord:

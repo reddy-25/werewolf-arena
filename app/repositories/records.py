@@ -44,6 +44,7 @@ class PlayerRecord:
     role: str
     kind: str
     model: str | None = None
+    variant: str = "baseline"
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +61,7 @@ class TournamentStatus(StrEnum):
     CREATED = "created"
     RUNNING = "running"
     FINISHED = "finished"
+    CAPPED = "capped"  # stopped because the next game would cross the cost cap
 
 
 @dataclass(slots=True)
@@ -75,6 +77,7 @@ class TournamentRecord:
     created_at: datetime
     status: TournamentStatus = TournamentStatus.CREATED
     finished_at: datetime | None = None
+    cost_cap_usd: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

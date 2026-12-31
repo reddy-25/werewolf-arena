@@ -18,6 +18,7 @@ class CreateTournamentIn(BaseModel):
     max_days: int = Field(default=10, ge=1, le=20)
     poll_mode: PollMode = PollMode.DAY_START
     reveal_on_death: RevealOnDeath = RevealOnDeath.ALL
+    cost_cap_usd: float | None = Field(default=None, gt=0, description="Stop before the spend would cross this.")
 
 
 class TournamentOut(BaseModel):
@@ -33,3 +34,5 @@ class TournamentOut(BaseModel):
     finished_games: int
     remaining_games: int
     failed_attempts: int
+    cost_cap_usd: float | None
+    spent_usd: float

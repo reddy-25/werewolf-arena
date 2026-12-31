@@ -10,10 +10,11 @@ class Price:
         return (prompt_tokens * self.input_per_mtok + completion_tokens * self.output_per_mtok) / 1_000_000
 
 
-# USD per million tokens, used only when the gateway does not report a cost itself. Local models are free.
+# USD per million tokens, used only when neither the gateway (x-litellm-response-cost) nor the catalog (model_info in
+# infra/litellm.yaml) gives a cost. Local models are free.
 DEFAULT_PRICES: dict[str, Price] = {
     "gpt-4o-mini": Price(0.15, 0.60),
-    "claude-haiku-4-5": Price(1.00, 5.00),
+    "claude-haiku": Price(1.00, 5.00),
 }
 
 

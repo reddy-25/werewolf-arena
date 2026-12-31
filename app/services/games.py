@@ -69,7 +69,7 @@ class GameService:
         engine.replay(actions)
         if [e.to_dict() for e in engine.events[:len(stored)]] != stored:
             raise InvalidActionError("stored events do not match the replayed action log")
-        players = {p.name: self._factory.build(PlayerSpec(p.kind, p.model), game.seed * 100 + p.seat)  # type: ignore[arg-type]
+        players = {p.name: self._factory.build(PlayerSpec(p.kind, p.model, p.variant), game.seed * 100 + p.seat)  # type: ignore[arg-type]
                    for p in roster}
         return engine, players, (len(stored), len(actions))
 
@@ -87,10 +87,17 @@ class GameService:
                 self._worker.submit(game_id, lambda gid=game_id: self.run_existing(gid))  # type: ignore[misc]
         return len(ids)
 
-    async def run_inline(self, spec: GameSpec) -> GameRecord:
-        """Run a game to completion in the caller's task (CLI and tests)."""
+    async def run_inline(self, spec: GameSpec,
+                         guard: Callable[[uuid.UUID], Awaitable[None]] | None = None) -> GameRecord:
+        """Run a game to completion in the caller's task (CLI, tournaments, tests). `guard` is awaited after every
+        decision and may raise to stop the game (tournament cost caps)."""
         game_id, engine, players, _ = await self.prepare(spec)
-        await self._runner.run(game_id, engine, players)
+
+        async def heartbeat() -> None:
+            if guard is not None:
+                await guard(game_id)
+
+        await self._runner.run(game_id, engine, players, heartbeat=heartbeat if guard else None)
         return await self.get(game_id)
 
     async def prepare(self, spec: GameSpec) -> tuple[uuid.UUID, GameEngine, dict[str, Any], GameRecord]:
@@ -103,12 +110,12 @@ class GameService:
         players = {name: self._factory.build(p, seed * 100 + seat) for seat, (name, p) in enumerate(zip(names, spec.players, strict=True))}
         game_id = uuid.uuid4()
         config = spec.config.to_dict()
-        config["players"] = [{"kind": p.kind, "model": p.model} for p in spec.players]
+        config["players"] = [{"kind": p.kind, "model": p.model, "variant": p.variant} for p in spec.players]
         if spec.roles is not None:
             config["seat_roles"] = [r.value for r in spec.roles]
         record = GameRecord(id=game_id, seed=seed, config=config, created_at=self._clock(),
                             tournament_id=spec.tournament_id, tournament_index=spec.tournament_index)
-        roster = [PlayerRecord(game_id, seat, name, engine.roles[name].value, p.kind, p.model)
+        roster = [PlayerRecord(game_id, seat, name, engine.roles[name].value, p.kind, p.model, p.variant)
                   for seat, (name, p) in enumerate(zip(names, spec.players, strict=True))]
         await self._repos.games.create(record, roster)
         return game_id, engine, players, record
@@ -144,7 +151,8 @@ class GameService:
                      "prompt_tokens": game.prompt_tokens, "completion_tokens": game.completion_tokens,
                      "cost_usd": game.cost_usd, "wall_ms": round(game.wall_ms, 1), "config": game.config,
                      "tournament_index": game.tournament_index},
-            "players": [{"seat": p.seat, "name": p.name, "role": p.role, "kind": p.kind, "model": p.model}
+            "players": [{"seat": p.seat, "name": p.name, "role": p.role, "kind": p.kind, "model": p.model,
+                         "variant": p.variant}
                         for p in players],
             "events": events,
         }

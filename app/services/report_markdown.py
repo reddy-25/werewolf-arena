@@ -57,7 +57,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Model calls: {cost['model_calls']} ({cost['retries']} retries, {cost['failed_calls']} failed calls, "
         f"{cost['defaulted_actions']} defaulted actions)",
         f"- Tokens: {cost['prompt_tokens']:,} prompt + {cost['completion_tokens']:,} completion",
-        f"- Cost: ${cost['cost_usd']:.4f}",
+        f"- Cost: ${cost['cost_usd']:.4f}"
+        + (f" (cap ${t['cost_cap_usd']:.2f}, status {t['status']})" if t.get("cost_cap_usd") else ""),
         f"- Wall time: {cost['wall_s'] / 60:.1f} min ({cost['wall_s'] / max(cost['games'], 1):.0f} s per game)",
         f"- Suspicion polls: {cost['poll_calls']} calls (poll_mode={cost['poll_mode']})",
     ]

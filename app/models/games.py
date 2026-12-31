@@ -12,6 +12,7 @@ class PlayerSpecIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["random", "llm"] = "random"
     model: str | None = Field(default=None, examples=["ollama/qwen3:4b"])
+    variant: str = Field(default="baseline", description="Prompt variant: baseline, strategist or evidence.")
 
     @model_validator(mode="after")
     def _model_for_llm(self) -> "PlayerSpecIn":
@@ -36,6 +37,7 @@ class PlayerOut(BaseModel):
     name: str
     kind: str
     model: str | None
+    variant: str
     role: str | None = Field(description="Hidden until the game has finished.")
 
 

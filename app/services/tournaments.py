@@ -2,7 +2,7 @@
 
 import logging
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -27,6 +27,11 @@ class TournamentSpec:
     games: int
     seed: int = 1
     config: GameConfig = field(default_factory=GameConfig)
+    cost_cap_usd: float | None = None
+
+
+class CostCapExceeded(Exception):
+    """The tournament's spend reached its cost cap in the middle of a game."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +41,7 @@ class TournamentProgress:
     failed: int
     remaining: int
     ran_now: int = 0
+    spent_usd: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,7 +56,7 @@ class TournamentReport:
         return {
             "tournament": {"id": str(t.id), "name": t.name, "seed": t.seed, "games": t.games, "status": t.status.value,
                            "entrants": t.spec["entrants"], "config": t.spec["config"],
-                           "created_at": t.created_at.isoformat(),
+                           "created_at": t.created_at.isoformat(), "cost_cap_usd": t.cost_cap_usd,
                            "finished_at": t.finished_at.isoformat() if t.finished_at else None},
             "leaderboard": self.leaderboard.to_dict(),
             "cost": self.cost,
@@ -67,6 +73,8 @@ class TournamentService:
     async def create(self, spec: TournamentSpec) -> TournamentRecord:
         if spec.games < 1:
             raise ConfigError("a tournament needs at least one game")
+        if spec.cost_cap_usd is not None and spec.cost_cap_usd <= 0:
+            raise ConfigError("cost_cap_usd must be positive")
         for entrant in spec.entrants:
             self._games.check_player(parse_entrant(entrant))
         balanced_seats(spec.entrants, spec.config.roles, 0, spec.seed)  # validates the entrant list
@@ -77,7 +85,7 @@ class TournamentService:
             raise ConfigError(f"a tournament named '{spec.name}' already exists")
         record = TournamentRecord(
             id=uuid.uuid4(), name=spec.name, seed=spec.seed, games=spec.games, created_at=self._clock(),
-            spec={"entrants": list(spec.entrants), "config": spec.config.to_dict()},
+            spec={"entrants": list(spec.entrants), "config": spec.config.to_dict()}, cost_cap_usd=spec.cost_cap_usd,
         )
         await self._repos.tournaments.create(record)
         return record
@@ -99,12 +107,18 @@ class TournamentService:
         games = await self._repos.games.for_tournament(tournament_id)
         done = {g.tournament_index for g in games if g.status is GameStatus.FINISHED}
         failed = sum(g.status is GameStatus.FAILED for g in games)
-        return TournamentProgress(t, len(done), failed, t.games - len(done), ran_now)
+        spent = sum(u.cost_usd for u in await self._repos.calls.usage([g.id for g in games]))
+        return TournamentProgress(t, len(done), failed, t.games - len(done), ran_now, spent)
 
     async def run(self, tournament_id: uuid.UUID, max_games: int | None = None,
                   on_game: Callable[[GameRecord], Any] | None = None) -> TournamentProgress:
         """Play the games that have no finished record yet, in index order. Safe to call again after a crash or a
-        partial run: finished games are skipped, failed or interrupted ones are played again from the same seed."""
+        partial run: finished games are skipped, failed or interrupted ones are played again from the same seed.
+
+        Cost cap: spend counts every model call of the tournament, failed games included. A game is not started when
+        the spend so far plus the mean cost of a finished game would cross the cap (status `capped`); a game already
+        running stops (and is marked failed) as soon as the spend reaches the cap, so the cap is overshot by at most
+        one model call."""
         t = await self.get(tournament_id)
         config = GameConfig.from_dict(t.spec["config"])
         entrants: list[str] = t.spec["entrants"]
@@ -117,12 +131,24 @@ class TournamentService:
             t.status = TournamentStatus.RUNNING
             await self._repos.tournaments.save(t)
         ran = 0
+        cap = t.cost_cap_usd
         for index in todo:
+            spent, per_game = await self._spend(tournament_id)
+            if cap is not None and spent + per_game > cap:
+                log.warning("cost cap reached; stopping the tournament",
+                            extra={"tournament": t.name, "spent_usd": spent, "cap_usd": cap})
+                t = await self.get(tournament_id)
+                t.status = TournamentStatus.CAPPED
+                await self._repos.tournaments.save(t)
+                return await self.progress(tournament_id, ran)
             seats = balanced_seats(entrants, config.roles, index, t.seed)
             spec = GameSpec(players=[parse_entrant(s.entrant) for s in seats], seed=t.seed * 1000 + index,
                             config=config, roles=[s.role for s in seats], tournament_id=t.id, tournament_index=index)
             try:
-                game = await self._games.run_inline(spec)
+                game = await self._games.run_inline(spec, self._guard(cap, spent) if cap is not None else None)
+            except CostCapExceeded:
+                log.warning("cost cap reached mid-game", extra={"tournament": t.name, "index": index})
+                continue
             except Exception:
                 log.exception("tournament game failed", extra={"tournament": t.name, "index": index})
                 continue
@@ -130,12 +156,30 @@ class TournamentService:
             if on_game is not None:
                 on_game(game)
         progress = await self.progress(tournament_id, ran)
+        t = progress.tournament
         if progress.remaining == 0:
-            t = progress.tournament
             t.status, t.finished_at = TournamentStatus.FINISHED, self._clock()
-            await self._repos.tournaments.save(t)
-            progress = await self.progress(tournament_id, ran)
-        return progress
+        elif cap is not None and progress.spent_usd >= cap:
+            t.status = TournamentStatus.CAPPED
+        else:
+            return progress
+        await self._repos.tournaments.save(t)
+        return await self.progress(tournament_id, ran)
+
+    async def _spend(self, tournament_id: uuid.UUID) -> tuple[float, float]:
+        """(USD spent so far over every game of the tournament, mean USD per finished game)."""
+        games = await self._repos.games.for_tournament(tournament_id)
+        spent = sum(u.cost_usd for u in await self._repos.calls.usage([g.id for g in games]))
+        finished = [g for g in games if g.status is GameStatus.FINISHED]
+        return spent, (sum(g.cost_usd for g in finished) / len(finished) if finished else 0.0)
+
+    def _guard(self, cap: float, spent_before: float) -> Callable[[uuid.UUID], Awaitable[None]]:
+        async def guard(game_id: uuid.UUID) -> None:
+            current = (await self._repos.calls.totals(game_id)).cost_usd
+            if spent_before + current >= cap:
+                raise CostCapExceeded(f"spent ${spent_before + current:.4f} of a ${cap:.4f} cap")
+
+        return guard
 
     async def finished_games(self, tournament_id: uuid.UUID) -> list[GameRecord]:
         """The latest finished game for every index."""
@@ -157,7 +201,7 @@ class TournamentService:
             events = await self._repos.events.for_game(g.id)
             players = await self._repos.games.players(g.id)
             metrics = compute_metrics(events)
-            entrant_of = {p.name: entrant_label(p.kind, p.model) for p in players}
+            entrant_of = {p.name: entrant_label(p.kind, p.model, p.variant) for p in players}
             samples.append(GameSample(g.tournament_index or 0, metrics, entrant_of))
             # Poll calls of model-backed players only, so the counterfactual matches the logged model calls.
             llm_seats = [pm for name, pm in metrics.players.items() if entrant_of[name] != "random"]

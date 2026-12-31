@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     ollama_base_url: str | None = "http://localhost:11434"
     litellm_base_url: str | None = None
     litellm_api_key: str | None = None
+    # The gateway's own config: its model names, prices (model_info) and per-model parallelism limits.
+    litellm_config: str | None = "infra/litellm.yaml"
+    gateway_max_retries: int = Field(default=3, ge=0)
+    fake_provider: bool = False  # enable fake/<name> models (deterministic, priced; tests and dry runs)
     llm_timeout_s: float = 120.0
     llm_temperature: float = 0.7
     ollama_num_ctx: int = 8192

@@ -21,7 +21,7 @@ def _out(p: TournamentProgress) -> TournamentOut:
     return TournamentOut(id=t.id, name=t.name, seed=t.seed, games=t.games, status=t.status.value,
                          entrants=t.spec["entrants"], config=t.spec["config"], created_at=t.created_at,
                          finished_at=t.finished_at, finished_games=p.finished, remaining_games=p.remaining,
-                         failed_attempts=p.failed)
+                         failed_attempts=p.failed, cost_cap_usd=t.cost_cap_usd, spent_usd=round(p.spent_usd, 6))
 
 
 async def _progress(service: TournamentService, tournament_id: uuid.UUID) -> TournamentProgress:
@@ -37,7 +37,8 @@ async def create_tournament(body: CreateTournamentIn, c: C) -> TournamentOut:
     config = GameConfig(discussion_rounds=body.discussion_rounds, word_cap=body.word_cap, max_days=body.max_days,
                         poll_mode=body.poll_mode, reveal_on_death=body.reveal_on_death)
     try:
-        t = await c.tournaments.create(TournamentSpec(body.name, body.entrants, body.games, body.seed, config))
+        t = await c.tournaments.create(TournamentSpec(body.name, body.entrants, body.games, body.seed, config,
+                                                               body.cost_cap_usd))
     except ConfigError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     c.worker.submit(t.id, lambda: c.tournaments.run(t.id))

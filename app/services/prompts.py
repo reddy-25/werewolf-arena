@@ -48,7 +48,31 @@ TASKS: dict[DecisionKind, str] = {
 }
 
 
+# Prompt variants. An "agent" is a model plus a variant (entrant id `model#variant`), so a tournament can measure
+# whether a prompt strategy helps a given model. The baseline adds nothing.
+PROMPT_VARIANTS: dict[str, str] = {
+    "baseline": "",
+    "strategist": (
+        "Strategy notes. As a villager: claims are cheap, votes are evidence; track who voted with whom and who changed "
+        "their vote late. As the seer: reveal yourself only when your result can swing the vote, and name your evidence. "
+        "As the doctor: protect whoever looks most useful to the village, and stay quiet about your role. As a "
+        "werewolf: never defend your packmate too eagerly; agree with the crowd early, then steer it onto a villager."
+    ),
+    "evidence": (
+        "Ground every accusation and every vote in something concrete from the transcript: quote or paraphrase what a "
+        "player said, or point to how they voted. If you have no evidence, say so instead of guessing, and use your "
+        "private notes to keep a short running list of suspicions and the reasons for them."
+    ),
+}
+
+
 class PromptBuilder:
+    def __init__(self, variant: str = "baseline") -> None:
+        if variant not in PROMPT_VARIANTS:
+            raise ValueError(f"unknown prompt variant '{variant}'; known: {sorted(PROMPT_VARIANTS)}")
+        self.variant = variant
+        self._guidance = PROMPT_VARIANTS[variant]
+
     def build(self, request: DecisionRequest, view: PlayerView) -> list[ChatMessage]:
         return [ChatMessage("system", self._system(view)), ChatMessage("user", self._user(request, view))]
 
@@ -65,7 +89,8 @@ class PromptBuilder:
                              rounds=started.payload["discussion_rounds"], cap=started.payload["word_cap"],
                              dawn_reveal=DAWN_REVEAL[reveal_all])
         brief = ROLE_BRIEF[view.role].format(wolves=", ".join(view.wolves))
-        return f"{rules}\n\nYou are {view.me}. {brief}"
+        system = f"{rules}\n\nYou are {view.me}. {brief}"
+        return f"{system}\n\n{self._guidance}" if self._guidance else system
 
     def _user(self, request: DecisionRequest, view: PlayerView) -> str:
         lines = [f"Players alive: {', '.join(view.alive)}."]
