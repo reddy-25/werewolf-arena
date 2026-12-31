@@ -1,0 +1,452 @@
+{
+ "tournament": {
+  "id": "9bce6871-4f6f-422e-b165-0ca39845d727",
+  "name": "m4-fake-capped",
+  "seed": 44,
+  "games": 12,
+  "status": "capped",
+  "entrants": [
+   "fake/a",
+   "fake/a#strategist",
+   "fake/a#evidence"
+  ],
+  "config": {
+   "extra": {},
+   "roles": [
+    "werewolf",
+    "werewolf",
+    "seer",
+    "doctor",
+    "villager",
+    "villager",
+    "villager"
+   ],
+   "max_days": 10,
+   "word_cap": 60,
+   "poll_mode": "day_start",
+   "notes_kept": 8,
+   "reveal_on_death": "all",
+   "wolf_chat_rounds": 1,
+   "discussion_rounds": 2,
+   "doctor_can_repeat": false
+  },
+  "created_at": "2026-12-31T03:15:38.408355+00:00",
+  "cost_cap_usd": 0.25,
+  "finished_at": null
+ },
+ "leaderboard": {
+  "games": 4,
+  "decided_games": 4,
+  "wolf_wins": 3,
+  "village_wins": 1,
+  "bootstrap_samples": 500,
+  "rows": [
+   {
+    "entrant": "fake/a#strategist",
+    "seats": 9,
+    "wolf_seats": 3,
+    "village_seats": 6,
+    "rating": {
+     "value": 2089.5735,
+     "low": 1503.1011,
+     "high": 2121.0373,
+     "n": 4
+    },
+    "win_rate": {
+     "value": 0.5556,
+     "low": 0.3636,
+     "high": 0.7778,
+     "n": 9
+    },
+    "wolf_win_rate": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 3
+    },
+    "village_win_rate": {
+     "value": 0.3333,
+     "low": 0.0,
+     "high": 0.75,
+     "n": 6
+    },
+    "wolf_survival": {
+     "value": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 3
+    },
+    "detection": {
+     "value": 0.4545,
+     "low": 0.1111,
+     "high": 0.8182,
+     "n": 11
+    },
+    "suspicion_accuracy": {
+     "value": 0.4545,
+     "low": 0.1111,
+     "high": 0.8182,
+     "n": 11
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 86
+    }
+   },
+   {
+    "entrant": "fake/a#evidence",
+    "seats": 9,
+    "wolf_seats": 2,
+    "village_seats": 7,
+    "rating": {
+     "value": 1298.2666,
+     "low": 1066.2797,
+     "high": 1673.4881,
+     "n": 4
+    },
+    "win_rate": {
+     "value": 0.3333,
+     "low": 0.0,
+     "high": 0.6,
+     "n": 9
+    },
+    "wolf_win_rate": {
+     "value": 0.5,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 2
+    },
+    "village_win_rate": {
+     "value": 0.2857,
+     "low": 0.0,
+     "high": 0.75,
+     "n": 7
+    },
+    "wolf_survival": {
+     "value": 0.5,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 2
+    },
+    "detection": {
+     "value": 0.3846,
+     "low": 0.1,
+     "high": 0.7,
+     "n": 13
+    },
+    "suspicion_accuracy": {
+     "value": 0.3846,
+     "low": 0.1,
+     "high": 0.7,
+     "n": 13
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 81
+    }
+   },
+   {
+    "entrant": "fake/a",
+    "seats": 10,
+    "wolf_seats": 3,
+    "village_seats": 7,
+    "rating": {
+     "value": 1112.1599,
+     "low": 892.7916,
+     "high": 1502.2136,
+     "n": 4
+    },
+    "win_rate": {
+     "value": 0.3,
+     "low": 0.1111,
+     "high": 0.4,
+     "n": 10
+    },
+    "wolf_win_rate": {
+     "value": 0.6667,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 3
+    },
+    "village_win_rate": {
+     "value": 0.1429,
+     "low": 0.0,
+     "high": 0.6,
+     "n": 7
+    },
+    "wolf_survival": {
+     "value": 0.3333,
+     "low": 0.0,
+     "high": 1.0,
+     "n": 3
+    },
+    "detection": {
+     "value": 0.3333,
+     "low": 0.0,
+     "high": 0.8,
+     "n": 12
+    },
+    "suspicion_accuracy": {
+     "value": 0.3333,
+     "low": 0.0,
+     "high": 0.8,
+     "n": 12
+    },
+    "persuasion": {
+     "value": null,
+     "low": null,
+     "high": null,
+     "n": 0
+    },
+    "default_rate": {
+     "value": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 79
+    }
+   }
+  ]
+ },
+ "cost": {
+  "games": 4,
+  "model_calls": 246,
+  "retries": 0,
+  "failed_calls": 0,
+  "defaulted_actions": 0,
+  "prompt_tokens": 172768,
+  "completion_tokens": 3559,
+  "cost_usd": 0.190563,
+  "wall_s": 2.0,
+  "by_model": {
+   "fake/a": {
+    "calls": 246,
+    "retries": 0,
+    "failed": 0,
+    "prompt_tokens": 172768,
+    "completion_tokens": 3559,
+    "cost_usd": 0.190563,
+    "mean_latency_ms": 0.0
+   }
+  },
+  "by_kind": {
+   "inspect": 12,
+   "kill": 20,
+   "protect": 9,
+   "speak": 102,
+   "suspect": 36,
+   "vote": 51,
+   "wolf_chat": 16
+  },
+  "poll_mode": "day_start",
+  "poll_calls": 36,
+  "every_turn_poll_calls": 456,
+  "every_turn_model_calls": 666,
+  "spent_usd_all_games": 0.250062
+ },
+ "games": [
+  {
+   "index": 0,
+   "game_id": "5ac4988e-a21e-4bfc-a5a1-7a6f4afada8d",
+   "seed": 44000,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 66,
+   "cost_usd": 0.051091,
+   "wall_s": 0.6,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "fake/a",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "fake/a#evidence",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "fake/a#strategist",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "fake/a",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "fake/a#evidence",
+     "role": "seer"
+    },
+    {
+     "name": "Fay",
+     "entrant": "fake/a#strategist",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "fake/a",
+     "role": "doctor"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "game_id": "51d85884-ed86-4e4a-b36c-d3e5db91fdc4",
+   "seed": 44001,
+   "winner": "wolves",
+   "days": 3,
+   "model_calls": 65,
+   "cost_usd": 0.050852,
+   "wall_s": 0.6,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "fake/a#strategist",
+     "role": "villager"
+    },
+    {
+     "name": "Ben",
+     "entrant": "fake/a#strategist",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "fake/a#strategist",
+     "role": "werewolf"
+    },
+    {
+     "name": "Dev",
+     "entrant": "fake/a#evidence",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "fake/a",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "fake/a",
+     "role": "seer"
+    },
+    {
+     "name": "Gus",
+     "entrant": "fake/a#evidence",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "game_id": "3abd2512-9f02-4aa2-8755-a5bc22c28821",
+   "seed": 44002,
+   "winner": "village",
+   "days": 2,
+   "model_calls": 45,
+   "cost_usd": 0.031085,
+   "wall_s": 0.3,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "fake/a",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "fake/a#evidence",
+     "role": "doctor"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "fake/a#strategist",
+     "role": "seer"
+    },
+    {
+     "name": "Dev",
+     "entrant": "fake/a#evidence",
+     "role": "werewolf"
+    },
+    {
+     "name": "Eli",
+     "entrant": "fake/a#evidence",
+     "role": "villager"
+    },
+    {
+     "name": "Fay",
+     "entrant": "fake/a",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "fake/a#strategist",
+     "role": "villager"
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "game_id": "da680a9c-6505-4127-8096-8d0533dbd09a",
+   "seed": 44003,
+   "winner": "wolves",
+   "days": 4,
+   "model_calls": 70,
+   "cost_usd": 0.057535,
+   "wall_s": 0.6,
+   "seats": [
+    {
+     "name": "Ada",
+     "entrant": "fake/a",
+     "role": "werewolf"
+    },
+    {
+     "name": "Ben",
+     "entrant": "fake/a",
+     "role": "villager"
+    },
+    {
+     "name": "Cleo",
+     "entrant": "fake/a#evidence",
+     "role": "villager"
+    },
+    {
+     "name": "Dev",
+     "entrant": "fake/a",
+     "role": "doctor"
+    },
+    {
+     "name": "Eli",
+     "entrant": "fake/a#strategist",
+     "role": "werewolf"
+    },
+    {
+     "name": "Fay",
+     "entrant": "fake/a#strategist",
+     "role": "villager"
+    },
+    {
+     "name": "Gus",
+     "entrant": "fake/a#evidence",
+     "role": "seer"
+    }
+   ]
+  }
+ ]
+}

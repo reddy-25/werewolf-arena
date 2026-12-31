@@ -219,6 +219,7 @@ class TournamentService:
         leaderboard = build_leaderboard(samples, samples=bootstrap_samples, seed=t.seed)
         cost = await self._cost(games, poll_calls, every_turn_polls, defaults,
                                 PollMode(t.spec["config"].get("poll_mode", PollMode.DAY_START.value)))
+        cost["spent_usd_all_games"] = round((await self._spend(tournament_id))[0], 6)  # failed games included
         return TournamentReport(t, leaderboard, cost, summaries)
 
     async def _cost(self, games: Sequence[GameRecord], poll_calls: int, every_turn_polls: int, defaults: int,
